@@ -109,7 +109,6 @@ input:focus, select:focus { outline: none; border-color: var(--jade); }
 .gana div { min-width: 0; padding: 14px 6px; text-align: center; background: var(--panel); clip-path: var(--bevel-s); }
 .gana b { display: block; font: 700 clamp(17px, 5.4vw, 26px)/1 "Chakra Petch", sans-serif; color: var(--jade); }
 .gana span { display: block; margin-top: 6px; font-size: 12px; color: var(--dim); }
-.calc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .res { margin-top: 16px; text-align: center; }
 .res b { display: block; font: 700 54px/1 "Chakra Petch", sans-serif; color: var(--jade); }
 .res span { color: var(--dim); font-size: 14px; }
@@ -276,16 +275,6 @@ details.calc-d summary::-webkit-details-marker { display: none; }
     <a class="btn" id="alta" target="_blank" rel="noopener">Avisarle a <span data-c="corto">Brian</span> que arranco</a>
     <p class="sub" id="como-pago" style="font-size:14px;margin-top:10px">Mandame tu alias o CVU de Mercado Pago para pagarte.</p>
     <a class="btn alt" href="ranking.html">🏆 Ver el ranking del mes</a>
-    <details class="calc-d">
-      <summary>¿Cuánto podés ganar? Calculalo →</summary>
-      <div class="card" style="margin-top:0">
-        <div class="calc">
-          <label>Ventas que hacés<input id="cn" type="number" min="1" max="500" value="10" inputmode="numeric"></label>
-          <label id="cp-l">Plan que eligen<select id="cp"></select></label>
-        </div>
-        <div class="res"><b id="cr">$0</b><span id="cs"></span></div>
-      </div>
-    </details>
   </div>
 </section>
 
@@ -317,18 +306,6 @@ details.calc-d summary::-webkit-details-marker { display: none; }
     return "<div><b>" + plata(p.precio * pct) + "</b><span>" + (p.meses ? "por plan " + p.nombre.toLowerCase() : "por cada venta (pago único de " + plata(p.precio) + ")") + (ren && p.meses ? "<br>+ " + plata(p.precio * ren) + " " + cada(p) : "") + "</span></div>";
   }).join("");
 
-  /* calculadora */
-  var cp = document.getElementById("cp");
-  cp.innerHTML = planes.map(function (p, i) { return '<option value="' + i + '"' + (p.destacado ? " selected" : "") + ">" + p.nombre + "</option>"; }).join("");
-  function calc() {
-    var n = Math.max(0, Math.min(500, parseInt(document.getElementById("cn").value, 10) || 0));
-    var p = planes[+cp.value] || planes[0];
-    var renuevas = p.meses ? Math.max(0, 12 / p.meses - 1) : 0;
-    document.getElementById("cr").textContent = plata(n * p.precio * (pct + ren * renuevas));
-    document.getElementById("cs").textContent = p.meses ? "en el primer año, con " + n + " clientes en el plan " + p.nombre.toLowerCase() + (renuevas ? " que renuevan" : "") : "con " + n + " ventas (" + plata(p.precio * pct) + " cada una)";
-  }
-  if (planes.length < 2) document.getElementById("cp-l").hidden = true; /* un solo plan: no hay nada que elegir */
-  document.getElementById("cn").addEventListener("input", calc); cp.addEventListener("change", calc); calc();
 
   /* competencia (precios anuales en dólares de las tiendas de apps) */
   var COMP = [["Fitbod", "solo rutinas de gym", 95.99], ["Fabulous", "solo hábitos", 39.99], ["YNAB", "solo finanzas", 109]];
