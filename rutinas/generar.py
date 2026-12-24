@@ -130,6 +130,95 @@ RUTINAS = [
      descanso(), MOVILIDAD]},
 ]
 
+# Variante para hacer en casa (mancuernas, banda, silla y colchoneta).
+# Se le agrega a cada ejercicio de gimnasio que esté acá: en la app aparece el botón Gimnasio / En casa.
+# Si el ejercicio ya se hace igual en casa, no va.
+CASA = {
+    # Empujes
+    "Press banca con barra": "Floor press con mancuernas",
+    "Press banca con mancuernas": "Floor press con mancuernas",
+    "Press de pecho en máquina": "Flexiones (de rodillas si cuesta)",
+    "Press inclinado con mancuernas": "Flexiones con los pies en una silla",
+    "Press inclinado mancuernas 30°": "Flexiones con los pies en una silla",
+    "Press inclinado en máquina": "Flexiones con los pies en una silla",
+    "Press de hombros en máquina": "Press de hombros con mancuernas o banda",
+    "Aperturas en polea o pec deck": "Aperturas con mancuernas en el piso",
+    "Fondos en máquina o banco": "Fondos en silla",
+    "Tríceps en polea": "Extensión de tríceps con banda",
+    "Tríceps en polea barra recta": "Extensión de tríceps con banda",
+    "Tríceps en polea sobre la cabeza": "Extensión sobre la cabeza con mancuerna",
+    "Extensión de tríceps sobre la cabeza en polea": "Extensión sobre la cabeza con mancuerna",
+    "Tríceps en máquina": "Fondos en silla",
+    # Tirones
+    "Jalón al pecho": "Jalón con banda anclada arriba de la puerta",
+    "Jalón agarre neutro": "Jalón con banda anclada arriba de la puerta",
+    "Jalón al pecho agarre ancho": "Jalón con banda anclada arriba de la puerta",
+    "Dominadas o jalón supino": "Dominadas con banda o jalón con banda",
+    "Dominada asistida o jalón supino": "Dominadas con banda o jalón con banda",
+    "Remo con barra o T-bar": "Remo con mancuerna apoyado en silla",
+    "Remo con pecho apoyado o T-bar": "Remo con mancuerna apoyado en silla",
+    "Remo en máquina o polea baja": "Remo con banda sentado",
+    "Remo en polea baja": "Remo con banda sentado",
+    "Remo en polea baja agarre neutro": "Remo con banda sentado",
+    "Remo en polea": "Remo con banda",
+    "Face pull": "Face pull con banda",
+    "Posterior en máquina": "Pájaros con mancuernas",
+    "Pájaros / deltoide posterior en máquina": "Pájaros con mancuernas",
+    "Posterior en polea": "Pájaros con banda",
+    "Pullover en polea alta": "Pullover con mancuerna en el piso",
+    "Elevaciones laterales en máquina o polea": "Elevaciones laterales con mancuernas",
+    "Elevaciones laterales en polea, unilateral": "Lateral con mancuerna, inclinado",
+    "Curl con barra Z": "Curl con mancuernas",
+    "Curl supinado barra Z": "Curl con mancuernas",
+    "Curl de bíceps": "Curl con mancuernas o banda",
+    "Curl de muñeca + agarre de discos": "Curl de muñeca con mancuerna",
+    # Piernas
+    "Prensa 45°": "Sentadilla goblet con mancuerna",
+    "Prensa 45° pies altos": "Sentadilla sumo con mancuerna",
+    "Prensa 45° pies bajos y juntos": "Sentadilla goblet con talones elevados",
+    "Sentadilla con barra o hack": "Sentadilla goblet con pausa abajo",
+    "Sentadilla hack o pendulum": "Sentadilla goblet con talones elevados",
+    "Sentadilla hack o goblet": "Sentadilla goblet con talones elevados",
+    "Sentadilla goblet o hack": "Sentadilla goblet con talones elevados",
+    "Sentadilla con salto o prensa liviana": "Sentadilla con salto",
+    "Extensión de cuádriceps": "Sentadilla española con banda",
+    "Curl femoral sentado": "Curl femoral deslizante con toalla",
+    "Curl femoral acostado": "Curl femoral deslizante con toalla",
+    "Peso muerto rumano": "Peso muerto rumano con mancuernas",
+    "Hip thrust": "Hip thrust con mancuerna, espalda en el sillón",
+    "Hip thrust con barra": "Hip thrust con mancuerna, espalda en el sillón",
+    "Hip thrust en máquina o con barra": "Hip thrust con mancuerna, espalda en el sillón",
+    "Hip thrust a una pierna o en máquina": "Hip thrust a una pierna, espalda en el sillón",
+    "Hiperextensiones 45° con foco glúteo": "Puente de glúteo a una pierna",
+    "Hiperextensiones 45° foco glúteo": "Puente de glúteo a una pierna",
+    "Abductores en máquina": "Abducción con banda en las rodillas",
+    "Aductores en máquina": "Aducción acostado de costado",
+    "Patada de glúteo en polea": "Patada de glúteo con banda",
+    "Step-up a banco": "Step-up a una silla firme",
+    "Gemelos": "Gemelos a una pierna en un escalón",
+    "Gemelos en máquina": "Gemelos a una pierna en un escalón",
+    "Gemelos de pie": "Gemelos a una pierna en un escalón",
+    "Gemelo de pie, pausa 2s abajo": "Gemelos a una pierna en un escalón, pausa 2s abajo",
+    "Gemelo sentado": "Gemelos sentado con mancuerna en las rodillas",
+    "Gemelo sentado / sóleo": "Gemelos sentado con mancuerna en las rodillas",
+    "Tibial anterior": "Tibial contra la pared",
+    # Core y cardio
+    "Abdominales en máquina o crunch": "Crunch en el piso",
+    "Elevación de piernas colgado": "Elevación de piernas acostado",
+    "Rueda abdominal": "Plancha con toques de hombro",
+    "Leñador en polea": "Leñador con banda",
+    "Pallof press": "Pallof press con banda",
+    "Intervalos en bici o remo: 30s fuerte / 60s suave": "Intervalos en el lugar: 30s rodillas arriba / 60s suave",
+}
+
+def con_casa(dias):
+    for d in dias:
+        if d.get("kind") != "train": continue
+        for b in d.get("blocks", []):
+            for it in (b["items"] if b.get("type") else [b]):
+                if it["n"] in CASA: it["alt"] = {"n": CASA[it["n"]]}
+    return dias
+
 # La rutina de 5 días que ya trae la app (avanzado)
 html = (APP / "index.html").read_text(encoding="utf-8")
 base = json.loads(re.search(r'<script type="application/json" id="rt-data">(.*?)</script>', html, re.S).group(1))
@@ -138,9 +227,11 @@ def sin_hist(o):
     if isinstance(o, list): return [sin_hist(x) for x in o]
     return o
 RUTINAS.append({"id": "avanzado-5", "nombre": "Avanzado · 5 días", "para": "Entrena hace más de un año y quiere el máximo. Gimnasio, torso/piernas + día extra (lun a vie), 70 min.", "dias": sin_hist(base["days"])})
+for r in RUTINAS:
+    if r["id"] != "casa-3": con_casa(r["dias"])
 
 def link(r):
-    datos = json.dumps({"de": MARCA, "para": "", "dias": r["dias"]}, ensure_ascii=False, separators=(",", ":")).encode()
+    datos = json.dumps({"de": MARCA, "para": "", "dias": r["dias"], "ciclo": 1}, ensure_ascii=False, separators=(",", ":")).encode()
     comp = zlib.compressobj(9, zlib.DEFLATED, -15)
     cod = "z" + base64.urlsafe_b64encode(comp.compress(datos) + comp.flush()).decode().rstrip("=")
     return SITIO + "#rutina=" + cod
@@ -151,7 +242,8 @@ salida = [{"id": r["id"], "nombre": r["nombre"], "para": r["para"], "dias": [d["
 md = ["# Rutinas base", "", "Seis rutinas listas para mandar. Cada link carga la rutina en la app del cliente (abre el link y toca **Cargar mi rutina**).",
       "", "Lo más cómodo: **Mi negocio → Clientes → Mandar rutina**. Elegís la rutina y se abre el WhatsApp del cliente con el link.", "",
       "**Para ajustarla a una persona:** abrí el link en tu celu, cargala en tu app (entrando como admin), cambiá lo que quieras (Entreno → tocá un ejercicio → Editar) y mandala desde Entreno → Respaldo y ajustes → *Mandar esta rutina por WhatsApp*.", "",
-      "**Para cambiar una rutina base:** editá `rutinas/generar.py` y corré `python3 rutinas/generar.py`.", ""]
+      "**Para cambiar una rutina base:** editá `rutinas/generar.py` y corré `python3 rutinas/generar.py`.", "",
+      "Todas llegan con el **ciclo de 5 semanas** prendido (RIR y descarga; el alumno lo puede apagar en Respaldo y ajustes) y, las de gimnasio, con la **variante en casa** de cada ejercicio (entre paréntesis).", ""]
 for r, s in zip(RUTINAS, salida):
     md += ["## " + r["nombre"], "", r["para"], ""]
     for d in r["dias"]:
@@ -160,7 +252,7 @@ for r, s in zip(RUTINAS, salida):
         for b in d["blocks"]:
             its = b["items"] if b.get("items") else [b]
             pre = "- Superserie: " if b.get("items") else "- "
-            md.append(pre + " + ".join(x["n"] + (" " + x.get("se", "") + "×" + x.get("re", "") if x.get("se") else (" " + x.get("re", "") if x.get("re") else "")) + (" " + x["sq"] if x.get("sq") else "") for x in its))
+            md.append(pre + " + ".join(x["n"] + (" " + x.get("se", "") + "×" + x.get("re", "") if x.get("se") else (" " + x.get("re", "") if x.get("re") else "")) + (" " + x["sq"] if x.get("sq") else "") + (" (casa: " + x["alt"]["n"] + ")" if x.get("alt") else "") for x in its))
         if d.get("cardio"): md.append("- Cardio: " + d["cardio"])
         md.append("")
     md += ["[Link de la rutina](" + s["link"] + ")", ""]

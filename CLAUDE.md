@@ -61,7 +61,7 @@ Este archivo es el traspaso completo de una conversación larga con Claude (octu
 - `app/config.js`: marca, precios, links de pago, comisiones, acceso. **Después de cambiarlo, correr `python3 app/sincronizar-config.py`** (copia el config como respaldo adentro de las 7 páginas) **y subir la versión del caché en `app/sw.js`** (`var CACHE = "sistema-vN"`) para que la app instalada tome el cambio.
 - `app/planes.html` (venta), `app/vendedores.html`, `app/guia-vendedores.html`, `app/gracias.html`, `app/ventas.html` (Mi negocio), `app/ranking.html`, `app/panel.html`.
 - `app/sw.js`: service worker (caché, red primero para la página y config.js, y los eventos `push` / `notificationclick`).
-- `app/rutinas-base.js`: las 6 rutinas base con sus links (lo genera `rutinas/generar.py`; no editar a mano).
+- `app/rutinas-base.js`: las 6 rutinas base con sus links (lo genera `rutinas/generar.py`; no editar a mano). Los links llevan `ciclo: 1` y la variante en casa sale de la tabla `CASA` de `generar.py` (si agregás un ejercicio de gimnasio, sumale su variante ahí).
 - `app/img/`: imágenes; `app-*.jpg` son capturas reales de la app que usa `planes.html` ("Así se ve por dentro").
 - `netlify/functions/`: `pagar.mjs`, `mp-aviso.mjs` (webhook Mercado Pago), `hotmart-aviso.mjs`, `codigo.mjs`, `bloqueados.mjs`, `ventas.mjs`, `ranking.mjs`, **`push.mjs`** (`/api/push`: alta/baja/estado/prueba/prueba-auto/info de avisos) y **`push-habitos.mjs`** (programada cada 15 min). `netlify/lib/sistema.mjs` (config, códigos, ventas; Blobs store `ventas`) y `netlify/lib/push.mjs` (VAPID, envío, índice por horario; Blobs store `push`).
 - `netlify.toml`: publica `app/` y las funciones de `netlify/functions`. Ya no tiene regla `ignore`: cada push publica (ver 4.6).
@@ -149,4 +149,4 @@ Tiene varios `<script>`. Los importantes:
 12. Página de venta con la app por dentro (capturas reales), "Por qué esta vez sí", lo que incluye con referencia de apps sueltas, precio por día y "Cómo arrancás".
 13. (Brian) Plan de 3 meses a $26.700.
 14. (Brian, 08/11) Pago único de $70.000 como Ritmo (US$49 afuera), comisión 43% de cada venta, sin renovaciones.
-15. (24/12) Entreno: ciclo de 5 semanas con RIR y descarga, botón Gimnasio / En casa con la variante de cada ejercicio, bloque de la tarde aparte, "¿Te molestó algo?" que baja el peso la vez siguiente, y cargar una rutina pegando el link en Respaldo y ajustes (para iPhone, donde el link se abre en Safari y no en la app).
+15. (24/12) Entreno: ciclo de 5 semanas con RIR y descarga, botón Gimnasio / En casa con la variante de cada ejercicio, bloque de la tarde aparte, "¿Te molestó algo?" que baja el peso la vez siguiente, y cargar una rutina pegando el link en Respaldo y ajustes (para iPhone, donde el link se abre en Safari y no en la app). Después (Brian: "para todos"), las 6 rutinas base pasaron a traer el ciclo prendido y la variante en casa de cada ejercicio de gimnasio.

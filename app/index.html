@@ -1349,7 +1349,8 @@ react-dom/cjs/react-dom.production.min.js:
     return Object.assign({ n: n + 1, de: CICLO.length }, CICLO[n]);
   }
   const enDescarga = () => { const s = semanaCiclo(); return !!(s && s.des); };
-  const esPorTiempo = (it) => /\d\s*(s|seg|min|'|"|″|′)/i.test(String(it.re || ""));
+  /* Por tiempo, por distancia o sin repes (ej. "rondas"): el RIR no aplica */
+  const esPorTiempo = (it) => !/\d/.test(String(it.re || "")) || /\d\s*(s|seg|min|m\b|'|"|″|′)/i.test(String(it.re || ""));
   function diaDe(x) {
     return state.days.find((d) => d.kind === "train" && flat(d).some((it) => it === x || it.n === x.n)) || null;
   }

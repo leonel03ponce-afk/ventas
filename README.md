@@ -69,7 +69,7 @@ Los códigos y los recomendadores quedan guardados en el teléfono donde los gen
 
 ## Rutinas base
 
-Hay 6 rutinas listas (principiante, ganar músculo, bajar grasa, en casa, glúteos y avanzado): **Mi negocio → Clientes → Mandar rutina**, elegís una y se abre el WhatsApp del cliente con el link. Detalle de cada una en `rutinas/RUTINAS-BASE.md`. Para cambiarlas, editá `rutinas/generar.py` y corré `python3 rutinas/generar.py`.
+Hay 6 rutinas listas (principiante, ganar músculo, bajar grasa, en casa, glúteos y avanzado): **Mi negocio → Clientes → Mandar rutina**, elegís una y se abre el WhatsApp del cliente con el link. Detalle de cada una en `rutinas/RUTINAS-BASE.md`. Todas llegan con el ciclo de 5 semanas prendido y, las de gimnasio, con la variante en casa de cada ejercicio (tabla `CASA` en `rutinas/generar.py`). Para cambiarlas, editá `rutinas/generar.py` y corré `python3 rutinas/generar.py`.
 
 ## Rutina personalizada por link
 
