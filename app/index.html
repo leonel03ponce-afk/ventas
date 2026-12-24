@@ -1018,6 +1018,35 @@ body.bloqueado .go { display: none !important; }
 .rt .go-rec b { display: block; } .rt .go-rec small { color: var(--gold); }
 .rt .go-tx { margin-top: 22px; color: var(--muted); }
 .rt .go-listo { width: 100%; min-height: 56px; margin-top: 28px; font-size: 17px; }
+/* Ciclo de 5 semanas, gimnasio o casa, bloque de la tarde y molestias */
+.rt .ciclo { margin-top: 16px; padding: 12px 14px; background: var(--panel); border-left: 4px solid var(--gold); clip-path: var(--bevel); }
+.rt .ciclo.des { border-left-color: #5FD6E0; }
+.rt .ci-k { font: 700 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.rt .ciclo.des .ci-k { color: #5FD6E0; }
+.rt .ci-t { margin-top: 7px; font: 400 15px/1.4 var(--sans); }
+.rt .ci-n { margin-top: 5px; font: 400 12px/1.35 var(--sans); color: var(--muted); }
+.rt .rir-c { padding: 2px 8px; font: 600 12px/1.4 var(--sans); color: var(--gold); background: rgba(233,183,91,.1); clip-path: var(--bevel-sm); white-space: nowrap; }
+.rt .rir-c.des { color: #5FD6E0; background: rgba(95,214,224,.1); }
+.rt .lugar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
+.rt .lg-b { min-height: 44px; padding: 10px; background: var(--panel); color: var(--muted); border: 1px solid var(--edge2); border-radius: 0; clip-path: var(--bevel-sm); font: 600 15px/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rt .lg-b[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: var(--on); }
+.rt .lg-b:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.rt .tarde-s { margin: 8px 0 0; font: 400 13px/1.35 var(--sans); color: var(--muted); }
+.rt .tarde .rows { margin-top: 8px; }
+.rt .obj-hoy.descarga { color: #5FD6E0; background: rgba(95,214,224,.1); }
+.rt .obj-hoy.cuida { color: #FF6F4E; background: rgba(255,111,78,.12); }
+.rt .go-obj.descarga { background: rgba(95,214,224,.1); border-color: #5FD6E0; }
+.rt .go-obj.cuida { background: rgba(255,111,78,.12); border-color: #FF6F4E; }
+.rt .lg-mo { font-weight: 400; color: #FF6F4E; white-space: nowrap; }
+.rt .mol { margin-top: 14px; }
+.rt .mol-t { font: 400 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.rt .mol-b { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.rt .mol-b button { min-height: 42px; padding: 8px 2px; background: var(--panel2); color: var(--ink); border: 1px solid var(--edge2); border-radius: 0; clip-path: var(--bevel-sm); font: 500 13px/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (max-width: 360px) { .rt .mol-b { gap: 4px; } .rt .mol-b button { font-size: 12px; } }
+.rt .mol-b button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #0B0715; font-weight: 700; }
+.rt .mol-b button[data-v="5"][aria-pressed="true"], .rt .mol-b button[data-v="8"][aria-pressed="true"] { background: #FF6F4E; border-color: #FF6F4E; }
+.rt .mol-n { margin-top: 8px; font: 400 13px/1.4 var(--sans); color: #FF6F4E; }
+.rt .go-start.go-tarde { min-height: 50px; margin-top: 10px; font-size: 16px; background: var(--panel2); color: var(--ink); border: 1px solid var(--c); box-shadow: none; }
 @media (max-width: 360px) { .rt .go-sets li { grid-template-columns: 22px minmax(0,1fr) minmax(0,1fr) 46px; gap: 5px; padding: 8px 6px; } .rt .go-ok { width: 46px; height: 46px; } .rt .go-f { grid-template-columns: 26px minmax(0,1fr) 26px; } }
 @media (max-width: 350px) { #shellnav { gap: 3px; padding-left: 6px; padding-right: 6px; } #shellnav button { font-size: 9.5px; letter-spacing: 0; } }
 @media (max-width: 360px) { .rt .pil .ring { transform: scale(.88); } .rt .res-acc { grid-template-columns: 1fr; } }
@@ -1278,8 +1307,12 @@ react-dom/cjs/react-dom.production.min.js:
     return s ? s.sets.filter(hasVal) : [];
   };
   const flat = (d) => (d.blocks || d.items || []).reduce((acc, b) => acc.concat(b.type ? b.items : [b]), []);
+  /* Lo de la tarde (ej. pulseada en casa) se anota igual, pero no hace falta para cerrar el día */
+  const flatMan = (d) => (d.blocks || d.items || []).filter((b) => !b.tarde).reduce((acc, b) => acc.concat(b.type ? b.items : [b]), []);
+  /* Para sumar todo lo entrenado: también la variante (casa o gimnasio) que hoy no está a la vista */
+  const flatTodo = (d) => flat(d).concat(flat(d).filter((it) => it.alt && it.alt.hist && it.alt.hist.length).map((it) => ({ n: it.alt.n, hist: it.alt.hist })));
   function progress(d) {
-    const list = flat(d);
+    const list = flatMan(d);
     return { done: list.filter((it) => todaySets(it).length).length, total: list.length };
   }
   function best(it) {
@@ -1303,6 +1336,41 @@ react-dom/cjs/react-dom.production.min.js:
   }
   const mmss = (s) => Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
 
+  /* ───── Ciclo de 5 semanas: cuántas repes dejar en el tanque (RIR) y la descarga ─────
+     Grandes = ejercicios sueltos con 2' o más de descanso (o g: 1 en la rutina).
+     d.tope = RIR mínimo de ese día (ej. 2 el día antes de un partido). */
+  const CICLO = [{ g: 3, c: 2 }, { g: 2, c: 1 }, { g: 2, c: 1 }, { g: 1, c: 0, f: 1 }, { g: 4, c: 3, des: 1 }];
+  function semanaCiclo() {
+    const c = state.ciclo;
+    if (!c || !c.ini) return null;
+    const p = String(c.ini).split("-").map(Number), q = weekStart().split("-").map(Number);
+    const dias = Math.round((new Date(q[0], q[1] - 1, q[2]) - new Date(p[0], p[1] - 1, p[2])) / 864e5);
+    const n = Math.max(0, Math.floor(dias / 7)) % CICLO.length;
+    return Object.assign({ n: n + 1, de: CICLO.length }, CICLO[n]);
+  }
+  const enDescarga = () => { const s = semanaCiclo(); return !!(s && s.des); };
+  const esPorTiempo = (it) => /\d\s*(s|seg|min|'|"|″|′)/i.test(String(it.re || ""));
+  function diaDe(x) {
+    return state.days.find((d) => d.kind === "train" && flat(d).some((it) => it === x || it.n === x.n)) || null;
+  }
+  function esGrande(d, it) {
+    if (it.g != null) return !!Number(it.g);
+    return (d.blocks || []).some((b) => !b.type && (b === it || b.n === it.n)) && restSecs(it) >= 120;
+  }
+  function rirHoy(d, it) {
+    const s = semanaCiclo();
+    if (!s || !d || d.kind !== "train" || !it || esPorTiempo(it)) return null;
+    if ((d.blocks || []).some((b) => b.tarde && (b === it || (b.items || []).some((x) => x === it || x.n === it.n)))) return null;   /* lo de la tarde va aparte */
+    const grande = esGrande(d, it);
+    const tope = num(d.tope) || 0;
+    return { v: Math.max(grande ? s.g : s.c, tope), grande: grande, des: !!s.des, falla: !!s.f && !grande && !tope, sem: s };
+  }
+  function rirTxt(r) {
+    if (!r) return "";
+    if (r.des) return "Descarga · RIR " + r.v;
+    return r.falla ? "Última serie al fallo" : "RIR " + r.v;
+  }
+
   const fmtNum = (n) => (Math.round(n * 10) / 10).toString().replace(".", ",");
   const fmtKilo = (n) => (Math.round(n * 100) / 100).toString().replace(".", ",");
   const fmtKg = (n) => Math.round(n).toLocaleString("es-AR");
@@ -1314,7 +1382,7 @@ react-dom/cjs/react-dom.production.min.js:
     const ws = weekStart();
     let kg = 0, series = 0;
     const dias = {}, porDia = {};
-    state.days.forEach((d) => flat(d).forEach((it) => (it.hist || []).forEach((s) => {
+    state.days.forEach((d) => flatTodo(d).forEach((it) => (it.hist || []).forEach((s) => {
       if (!s.d || s.d < ws) return;
       const hechas = s.sets.filter(hasVal);
       if (!hechas.length) return;
@@ -1399,7 +1467,7 @@ react-dom/cjs/react-dom.production.min.js:
      nada, dejar de ir una semana entera sí. */
   function rachaEntreno() {
     const dias = {};
-    state.days.forEach((d) => flat(d).forEach((it) => (it.hist || []).forEach((s) => {
+    state.days.forEach((d) => flatTodo(d).forEach((it) => (it.hist || []).forEach((s) => {
       if (s.d && s.sets.some(hasVal)) dias[s.d] = true;
     })));
     const claves = Object.keys(dias);
@@ -1448,17 +1516,20 @@ react-dom/cjs/react-dom.production.min.js:
     if (s) {
       const hoy = s.d === todayKey();
       const resumen = s.sets.filter(hasVal).map((x) => (x.p ? fmtNum(num(x.p)) + " kg × " : "") + (x.r || "")).join(" · ");
-      return '<div class="log"><p class="lg-1' + (hoy ? " lg-ok" : "") + '">' + (hoy ? CHECK + "Hoy: " : "Última vez (" + esc(fmtDay(s.d)) + "): ") + "<b>" + esc(resumen) + "</b></p></div>";
+      return '<div class="log"><p class="lg-1' + (hoy ? " lg-ok" : "") + '">' + (hoy ? CHECK + "Hoy: " : "Última vez (" + esc(fmtDay(s.d)) + "): ") + "<b>" + esc(resumen) + "</b>" +
+        (num(s.mo) >= 4 ? ' <span class="lg-mo">⚠ molestó</span>' : "") + "</p></div>";
     }
     return '<div class="log only-edit"><span class="addlog">+ Anotar series</span></div>';
   }
 
-  function innerHtml(it, withLog) {
+  function innerHtml(it, withLog, d) {
     const p = presc(it);
     let h = '<p class="nm">' + esc(it.n) + "</p>";
     h += '<div class="sets">' + (p ? "<b>" + esc(p) + "</b>" : "") + (it.sq ? "<small>" + esc(it.sq) + "</small>" : "") + "</div>";
     const bits = [];
     if (it.r) bits.push(restHtml(it.r));
+    const rr = withLog && d ? rirHoy(d, it) : null;
+    if (rr) bits.push('<span class="rir-c' + (rr.des ? " des" : "") + '">' + esc(rirTxt(rr)) + "</span>");
     if (it.note) bits.push("<span>" + esc(it.note) + "</span>");
     if (bits.length) h += '<div class="sub">' + bits.join("") + "</div>";
     if (withLog) h += objetivoHtml(it) + logHtml(it);
@@ -1474,7 +1545,7 @@ react-dom/cjs/react-dom.production.min.js:
     if (isEd("ex", d.id, list, i, null)) return '<li class="edli">' + editorHtml() + "</li>";
     const ok = withLog && todaySets(it).length;
     return '<li class="row' + (ok ? " hecho" : "") + '" data-p="' + pk("ex", d.id, list, i, null) + '">' + hitHtml(it.n, "ex", d.id, list, i, null) +
-      '<span class="n">' + (ok ? CHECK : i + 1) + "</span>" + innerHtml(it, withLog) + "</li>";
+      '<span class="n">' + (ok ? CHECK : i + 1) + "</span>" + innerHtml(it, withLog, d) + "</li>";
   }
 
   function blockHtml(d, b, i) {
@@ -1484,7 +1555,7 @@ react-dom/cjs/react-dom.production.min.js:
     const mems = b.items.map((it, j) => {
       if (isEd("ex", d.id, "blocks", i, j)) return '<div class="mem edm">' + editorHtml() + "</div>";
       return '<div class="mem' + (todaySets(it).length ? " hecho" : "") + '" data-p="' + pk("ex", d.id, "blocks", i, j) + '">' + hitHtml(it.n, "ex", d.id, "blocks", i, j) +
-        (ss ? '<span class="lt">' + LETTERS.charAt(j) + "</span>" : "") + innerHtml(it, true) + "</div>";
+        (ss ? '<span class="lt">' + LETTERS.charAt(j) + "</span>" : "") + innerHtml(it, true, d) + "</div>";
     }).join("");
     const editingHere = !!edit && edit.k === "ex" && edit.day === d.id && edit.list === "blocks" && edit.i === i && edit.j != null;
     return '<li class="grp ' + (ss ? "ss" : "pair") + (editingHere ? " editing" : "") + '"><span class="n">' + (i + 1) + "</span>" + head +
@@ -1554,11 +1625,36 @@ react-dom/cjs/react-dom.production.min.js:
       "</div>";
   }
 
+  function cicloHtml(d) {
+    const s = semanaCiclo();
+    if (!s) return "";
+    const tope = num(d.tope) || 0;
+    const t = s.des
+      ? "Descarga: la mitad de las series, el mismo peso y lejos del fallo. La semana que viene volvés a la 1."
+      : "Grandes: RIR " + Math.max(s.g, tope) + " · Chicos: " + (s.f && !tope ? "la última serie al fallo" : "RIR " + Math.max(s.c, tope)) +
+        (tope ? ". Hoy, nada por debajo de RIR " + tope : "") + ".";
+    return '<div class="ciclo' + (s.des ? " des" : "") + '"><p class="ci-k">Semana ' + s.n + " de " + s.de + (s.des ? " · descarga" : "") + "</p>" +
+      '<p class="ci-t">' + esc(t) + '</p><p class="ci-n">RIR: las repes que te quedan en el tanque al terminar la serie.</p></div>';
+  }
+  function lugarHtml(d) {
+    if (!flat(d).some((it) => it.alt && it.alt.n)) return "";
+    const casa = !!d.enCasa;
+    return '<div class="lugar" role="group" aria-label="Dónde entrenás hoy">' +
+      '<button type="button" class="lg-b" data-act="lugar" data-v="gym" data-day="' + d.id + '" aria-pressed="' + !casa + '">Gimnasio</button>' +
+      '<button type="button" class="lg-b" data-act="lugar" data-v="casa" data-day="' + d.id + '" aria-pressed="' + casa + '">En casa</button></div>';
+  }
+  const tituloTarde = (d) => ((d.blocks || []).find((b) => b.tarde && b.tt) || {}).tt || "A la tarde";
+
   function bodyHtml(d) {
-    let h = progHtml(d) + '<p class="hint">' + HINTS[d.kind] + "</p>";
+    let h = progHtml(d) + (d.kind === "train" ? cicloHtml(d) + lugarHtml(d) : "") + '<p class="hint">' + HINTS[d.kind] + "</p>";
     if (d.kind === "train") {
       h += actHtml(d);
-      h += '<section class="blk"><ol class="rows">' + d.blocks.map((b, i) => blockHtml(d, b, i)).join("") + "</ol>" + addHtml(d, "blocks") + "</section>";
+      const filas = (tarde) => d.blocks.map((b, i) => (!!b.tarde === tarde ? blockHtml(d, b, i) : "")).join("");
+      h += '<section class="blk"><ol class="rows">' + filas(false) + "</ol>" + addHtml(d, "blocks") + "</section>";
+      if (d.blocks.some((b) => b.tarde)) {
+        h += '<section class="blk tarde"><h3 class="sec">' + esc(tituloTarde(d)) + "</h3>" +
+          '<p class="tarde-s">Se anota igual, pero no hace falta para cerrar el día.</p><ol class="rows">' + filas(true) + "</ol></section>";
+      }
       h += cardioHtml(d);
       if ("optional" in d) h += optHtml(d);
     } else if (d.kind === "rest") {
@@ -1581,11 +1677,14 @@ react-dom/cjs/react-dom.production.min.js:
   }
   const dirty = () => !!edit && JSON.stringify(edit.draft) !== edit.orig;
 
+  /* dl = sesión de semana de descarga · mo = molestia (0, 2, 5 u 8) */
+  const marcas = (de, a) => { if (de.dl) a.dl = 1; if (de.mo != null) a.mo = de.mo; return a; };
   function normEx(x) {
     x = x || {};
     const o = {};
     ["n", "se", "re", "sq", "r", "note"].forEach((f) => { o[f] = x[f] == null ? "" : String(x[f]); });
-    o.hist = (x.hist || []).map((s) => ({
+    o.casa = x.alt && x.alt.n ? String(x.alt.n) : "";
+    o.hist = (x.hist || []).map((s) => marcas(s, {
       d: s.d || null,
       sets: (s.sets || []).map((z) => ({ r: z.r == null ? "" : String(z.r), p: z.p == null ? "" : String(z.p) }))
     }));
@@ -1595,13 +1694,23 @@ react-dom/cjs/react-dom.production.min.js:
   function cleanEx(x) {
     const o = {};
     ["n", "se", "re", "sq", "r", "note"].forEach((f) => { const v = String(x[f] == null ? "" : x[f]).trim(); if (v) o[f] = v; });
-    o.hist = (x.hist || []).map((s) => ({
+    o.hist = (x.hist || []).map((s) => marcas(s, {
       d: s.d || null,
       sets: (s.sets || []).map((z) => ({
         r: String(z.r || "").trim().replace(/\s*(repes?|reps?)\.?$/i, "").trim(),
         p: String(z.p || "").trim().replace(/\s*(kgs?|kilos?|k)\.?$/i, "").trim()
       })).filter(hasVal)
     })).filter((s) => s.sets.length);
+    return o;
+  }
+
+  /* Al guardar se conservan los datos que el editor no muestra (tarde, tipo, etc.) y la variante */
+  const EDITABLES = ["n", "se", "re", "sq", "r", "note", "hist", "alt"];
+  function conExtras(viejo, dr) {
+    const o = cleanEx(dr);
+    if (viejo) Object.keys(viejo).forEach((k) => { if (EDITABLES.indexOf(k) < 0) o[k] = viejo[k]; });
+    const casa = String(dr.casa == null ? "" : dr.casa).trim();
+    if (casa) o.alt = Object.assign({ hist: [] }, viejo && viejo.alt, { n: casa });
     return o;
   }
 
@@ -1615,16 +1724,18 @@ react-dom/cjs/react-dom.production.min.js:
     });
     return out;
   }
-  const lastPrev = (hist, tk) => latestSession(hist, true);
+  /* Las sesiones de descarga no cuentan para cuánto levantar: ahí se levanta menos a propósito */
+  const lastPrev = (hist, tk) => latestSession((hist || []).filter((s) => !s.dl), true) || latestSession(hist, true);
 
   /* Hoy arranca con tantas series como pide el ejercicio (o como hiciste la última vez) */
   function ensureToday(x) {
     const tk = todayKey();
     let s = x.hist.find((z) => z.d === tk);
-    if (!s) { s = { d: tk, sets: [] }; x.hist.push(s); }
+    if (!s) { s = { d: tk, sets: [] }; if (enDescarga() && diaDe(x)) s.dl = 1; x.hist.push(s); }
     const prev = lastPrev(x.hist, tk);
     const se = parseInt(x.se, 10);
-    const n = Math.min(12, Math.max(isNaN(se) ? 0 : se, prev ? prev.sets.filter(hasVal).length : 0, 1));
+    const n = s.dl ? Math.max(1, Math.ceil((isNaN(se) ? (prev ? prev.sets.filter(hasVal).length : 2) : se) / 2))
+      : Math.min(12, Math.max(isNaN(se) ? 0 : se, prev ? prev.sets.filter(hasVal).length : 0, 1));
     while (s.sets.length < n) s.sets.push({ r: "", p: "" });
   }
 
@@ -1649,6 +1760,22 @@ react-dom/cjs/react-dom.production.min.js:
     const lo = ns.length ? ns[0] : 0, hi = ns.length ? ns[ns.length - 1] : 0;
     const pesos = sets.map((z) => num(z.p) || 0);
     const w = Math.max.apply(null, pesos);
+    const rmin = Math.max(1, Math.min.apply(null, sets.map((z) => num(z.r) || 0)));
+    const rr = rirHoy(diaDe(x), x);
+    /* Si la última vez molestó, hoy se baja la carga */
+    if (num(prev.mo) >= 4) {
+      const antes = latestSession((x.hist || []).filter((s) => !s.dl && s.d !== todayKey() && (s.d || "") < (prev.d || "")), false);
+      const dos = !!(antes && num(antes.mo) >= 4);
+      const liv = w ? Math.round(w * 0.8 * 2) / 2 : 0;
+      return { tipo: "cuida", p: liv || null, r: lo || rmin, txt: dos
+        ? "Te molestó dos veces seguidas. Hoy hacé la variante liviana o salteá este ejercicio, y si sigue, consultá con un kinesiólogo o un médico."
+        : "La última vez te molestó. Hoy bajá a " + (liv ? fmtNum(liv) + " kg (un 20% menos)" : "una versión más fácil") + " o hacé la variante de casa." };
+    }
+    /* Semana de descarga: mismo peso, la mitad de las series, lejos del fallo */
+    if (rr && rr.des) {
+      const rd = lo || rmin;
+      return { tipo: "descarga", p: w || null, r: rd, txt: "Semana de descarga: " + (w ? "mismo peso (" + fmtNum(w) + " kg), " : "") + rd + " repes y la mitad de las series. Tiene que quedarte fácil." };
+    }
     if (!w) {
       const r = Math.max.apply(null, sets.map((z) => num(z.r) || 0));
       if (!r) return null;
@@ -1674,8 +1801,9 @@ react-dom/cjs/react-dom.production.min.js:
     if (todaySets(it).length) return "";
     const o = objetivoHoy(it);
     if (!o) return "";
-    return '<p class="obj-hoy ' + o.tipo + '">' + (o.tipo === "sube" ? "▲ " : "") + "Hoy: " +
-      (o.p ? "<b>" + fmtNum(o.p) + " kg</b> × " : "") + "<b>" + o.r + "</b> repes" + (o.tipo === "sube" ? " · subí de peso" : "") + "</p>";
+    const cola = { sube: " · subí de peso", descarga: " · descarga", cuida: " · más liviano" }[o.tipo] || "";
+    return '<p class="obj-hoy ' + o.tipo + '">' + (o.tipo === "sube" ? "▲ " : o.tipo === "cuida" ? "⚠ " : "") + "Hoy: " +
+      (o.p ? "<b>" + fmtNum(o.p) + " kg</b> × " : "") + "<b>" + o.r + "</b> repes" + cola + "</p>";
   }
 
   function summaryTxt(x) {
@@ -1721,6 +1849,14 @@ react-dom/cjs/react-dom.production.min.js:
     return h + "</div>";
   }
 
+  /* ¿Te molestó? Si duele más de 3 sobre 10, la próxima vez la app baja el peso */
+  function molHtml(v, attr) {
+    const ops = [[0, "Nada"], [2, "Poco"], [5, "Bastante"], [8, "Mucho"]];
+    return '<div class="mol"><p class="mol-t">¿Te molestó algo?</p><div class="mol-b">' + ops.map((o) =>
+      '<button type="button" ' + attr + '="mol" data-v="' + o[0] + '" aria-pressed="' + (v === o[0]) + '">' + o[1] + "</button>").join("") + "</div>" +
+      (v >= 4 ? '<p class="mol-n">Si duele más de 3 sobre 10, pasá a la variante de casa o a una más liviana. La próxima vez la app te baja el peso.</p>' : "") + "</div>";
+  }
+
   function regHtml() {
     const x = edit.draft, tk = todayKey();
     const ti = x.hist.findIndex((s) => s.d === tk);
@@ -1732,7 +1868,8 @@ react-dom/cjs/react-dom.production.min.js:
         '<div class="tb-b"><button type="button" class="btn sm pri" data-act="rest">' + CLOCK + "Descanso " + mmss(edit.rest) + "</button>" +
         '<button type="button" class="btn sm alt" data-act="addset" data-s="' + ti + '">+ Serie</button>' +
         (objetivoHoy(edit.draft) ? '<button type="button" class="btn sm alt" data-act="usar-obj">Usar lo sugerido</button>' : "") +
-        (prev ? '<button type="button" class="btn sm alt" data-act="copy">Copiar última vez</button>' : "") + "</div>";
+        (prev ? '<button type="button" class="btn sm alt" data-act="copy">Copiar última vez</button>' : "") + "</div>" +
+        molHtml(x.hist[ti].mo, "data-act");
     } else {
       h += '<button type="button" class="btn pri" data-act="today">+ Anotar hoy</button>';
     }
@@ -1838,6 +1975,11 @@ react-dom/cjs/react-dom.production.min.js:
         : fld("Descanso", inp("r", x.r, ' placeholder="ej. 90&quot;"'))) +
       fld("Aclaración", inp("sq", x.sq, ' placeholder="ej. por lado"')) + "</div>";
     h += fld("Nota", inp("note", x.note, ' placeholder="ej. última rest-pause"'));
+    const dEd = dayById(e.day);
+    if (dEd && dEd.kind === "train" && e.list === "blocks") {
+      h += fld(dEd.enCasa ? "Variante en el gimnasio" : "Variante en casa",
+        inp("casa", x.casa, ' placeholder="' + (dEd.enCasa ? "ej. Jalón al pecho" : "ej. Dominadas con banda") + '"'));
+    }
     if (e.k === "ex" || e.k === "new") {
       const alts = alternativas(x.n);
       if (alts.length) {
@@ -2064,7 +2206,7 @@ react-dom/cjs/react-dom.production.min.js:
     const d = st.days.find((x) => x.id === e.day);
     const dr = clone(e.draft);
     if (e.k === "new") {
-      d[e.list].push(cleanEx(dr));
+      d[e.list].push(conExtras(null, dr));
       return pk("ex", e.day, e.list, d[e.list].length - 1, null);
     }
     if (e.k === "ex") {
@@ -2075,9 +2217,9 @@ react-dom/cjs/react-dom.production.min.js:
           const gr = String(dr.groupR).trim();
           if (gr) g.r = gr; else delete g.r;
         }
-        g.items[e.j] = cleanEx(dr);
+        g.items[e.j] = conExtras(g.items[e.j], dr);
       } else {
-        list[e.i] = cleanEx(dr);
+        list[e.i] = conExtras(list[e.i], dr);
       }
       return pk("ex", e.day, e.list, e.i, e.j);
     }
@@ -2179,6 +2321,37 @@ react-dom/cjs/react-dom.production.min.js:
     }
   }
 
+  /* Gimnasio ↔ casa: cada ejercicio intercambia nombre e historial con su variante.
+     Así cuánto levantar, récords y el modo entrenamiento andan igual, y cada lugar progresa por su lado. */
+  function cambiarLugar(d) {
+    flat(d).forEach((it) => {
+      if (!it.alt || !it.alt.n) return;
+      const otro = it.alt, este = { n: it.n, hist: it.hist || [] };
+      if (it.note) este.note = it.note;
+      it.n = otro.n;
+      it.hist = otro.hist || [];
+      if (otro.note) it.note = otro.note; else delete it.note;
+      it.alt = este;
+    });
+    if (d.enCasa) delete d.enCasa; else d.enCasa = true;
+  }
+  async function alternarCasa(id) {
+    if (!closeOpenEditor()) return;
+    const next = clone(state);
+    const d = next.days.find((x) => x.id === id);
+    if (!d) return;
+    cambiarLugar(d);
+    const res = await persist(next);
+    if (!res.ok) { showStatus(res.msg, 3200); return; }
+    state = next;
+    renderBody(id);
+    pintarGoBoton(id);
+    refreshTabs();
+    renderHoy();
+    sfx("toque");
+    showStatus(d.enCasa ? "En casa: cambié los ejercicios" : "De vuelta al gimnasio", 2200);
+  }
+
   /* ---------- Guardado ---------- */
   async function persist(next) {
     try {
@@ -2232,7 +2405,7 @@ react-dom/cjs/react-dom.production.min.js:
   }
   function trainedThisWeek(d) {
     const ws = weekStart();
-    return flat(d).some((it) => (it.hist || []).some((s) => s.d && s.d >= ws && s.sets.some(hasVal)));
+    return flatTodo(d).some((it) => (it.hist || []).some((s) => s.d && s.d >= ws && s.sets.some(hasVal)));
   }
 
   /* Marca de día entrenado en la tira de la semana */
@@ -2342,6 +2515,11 @@ react-dom/cjs/react-dom.production.min.js:
     if (act === "new") return openNew(b.dataset.day, b.dataset.list);
     if (act === "share") return shareDay(b.dataset.day);
     if (act === "rest") { if (edit) tmStart(edit.rest, edit.title); return; }
+    if (act === "lugar") {
+      const d = dayById(b.dataset.day);
+      if (d && !!d.enCasa !== (b.dataset.v === "casa")) alternarCasa(d.id);
+      return;
+    }
     if (!edit || edit.busy) return;
     const hist = edit.draft.hist || [];
     switch (act) {
@@ -2371,6 +2549,16 @@ react-dom/cjs/react-dom.production.min.js:
         rerenderEditor();
         afterChange();
         break;
+      case "mol": {
+        const s = hist.find((z) => z.d === todayKey());
+        if (!s) break;
+        const v = Number(b.dataset.v);
+        if (s.mo === v) delete s.mo; else s.mo = v;
+        sfx("toque");
+        rerenderEditor();
+        afterChange();
+        break;
+      }
       case "del": edit.confirmDel = true; rerenderEditor(); break;
       case "nodel": edit.confirmDel = false; rerenderEditor(); break;
       case "yesdel": removeItem(); break;
@@ -2572,6 +2760,7 @@ react-dom/cjs/react-dom.production.min.js:
   const paquete = () => ({ rutina: state, peso: pesos(), nombre: nombre });
 
   function backupHtml() {
+    const sc = semanaCiclo();
     /* Solo lo ve quien entró con la clave de admin */
     const panel = document.body.classList.contains("soy-admin")
       ? '<div class="pan-adm"><p class="pan-t">Panel privado</p>' +
@@ -2595,6 +2784,12 @@ react-dom/cjs/react-dom.production.min.js:
       '<label class="g-l" style="margin-top:14px">¿A qué hora entrenás? <em class="nota">Si a esa hora no registraste nada, te lo recordamos.</em>' +
       '<input class="in" id="rt-hora" type="time" value="' + esc(horaEntreno) + '"></label>' +
       '<label class="g-l" style="margin-top:14px">Peso de tu barra (para calcular los discos)<input class="in" id="rt-barra" inputmode="decimal" value="' + fmtKilo(barraKg()) + '"></label>' +
+      '<label class="g-l" style="margin-top:14px">Ciclo de 5 semanas <em class="nota">Te dice cuántas repes dejar en el tanque (RIR) y cuándo toca la descarga. Si dos semanas seguidas no subís nada en los ejercicios grandes, pasá directo a la 5.</em>' +
+      '<select class="in" id="rt-ciclo"><option value="0">Apagado</option>' + CICLO.map((c, i) =>
+        '<option value="' + (i + 1) + '"' + (sc && sc.n === i + 1 ? " selected" : "") + ">Estoy en la semana " + (i + 1) + (c.des ? " (descarga)" : "") + "</option>").join("") + "</select></label>" +
+      '<label class="g-l" style="margin-top:14px">¿Te mandaron una rutina por link? <em class="nota">Pegalo acá si al tocarlo se abrió en el navegador y no en la app.</em>' +
+      '<input class="in" id="rt-lnk" placeholder="https://…#rutina=…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+      '<div class="pan-b"><button type="button" class="btn alt" data-act="rut-pegar">Cargar la rutina del link</button></div>' +
       '<textarea class="in code" id="rt-bk" rows="4" spellcheck="false">' + esc(JSON.stringify(paquete())) + "</textarea>" +
       '<label class="g-l" style="margin-top:14px">Restaurar desde un archivo<input type="file" id="rt-bkf" accept="application/json,.json" class="in"></label>' +
       '<div class="pan-b"><button type="button" class="btn pri" data-act="bk-file">Descargar respaldo</button>' +
@@ -2716,7 +2911,7 @@ react-dom/cjs/react-dom.production.min.js:
     if (act === "bk-csv") {
       try {
         const filas = [["fecha", "dia", "ejercicio", "serie", "reps", "kg", "volumen"]];
-        state.days.forEach((d) => flat(d).forEach((it) => (it.hist || []).forEach((s) => {
+        state.days.forEach((d) => flatTodo(d).forEach((it) => (it.hist || []).forEach((s) => {
           s.sets.filter(hasVal).forEach((z, k) => {
             const r = num(z.r) || "", p = num(z.p) || "";
             filas.push([s.d || "", d.day + " " + d.title, it.n, k + 1, r, p, r && p ? r * p : ""]);
@@ -2761,6 +2956,21 @@ react-dom/cjs/react-dom.production.min.js:
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => note("Link copiado. Pegalo en el chat del cliente."), () => note(url));
         else note(url);
       }).catch(() => { if (win) win.close(); note("No se pudo armar el link."); });
+      return;
+    }
+    if (act === "rut-pegar") {
+      const v = ((document.getElementById("rt-lnk") || {}).value || "").trim();
+      const m = /rutina=([\w-]+)/.exec(v);
+      if (!m) { note("Ese link no trae una rutina. Copialo entero, con lo que viene después de #rutina="); return; }
+      decodificarRutina(m[1]).then((o) => {
+        if (!o || !Array.isArray(o.dias) || !o.dias.length) throw new Error("vacía");
+        localStorage.setItem(KEY_PEND, JSON.stringify(o));
+        panel = "";
+        renderFoot();
+        renderHoy();
+        if (window.__irA) window.__irA("hoy");
+        showStatus("Tocá Cargar mi rutina", 3200);
+      }).catch(() => note("No pude leer ese link. Fijate que esté completo."));
       return;
     }
     if (act === "copy-bk") {
@@ -2826,6 +3036,21 @@ react-dom/cjs/react-dom.production.min.js:
         try { localStorage.setItem(KEY_BARRA, String(v)); } catch (e) { /* sin almacenamiento */ }
         note("Barra de " + fmtKilo(v) + " kg.");
       }
+      return;
+    }
+    if (ev.target.id === "rt-ciclo") {
+      const n = Number(ev.target.value) || 0;
+      const next = clone(state);
+      if (!n) delete next.ciclo;
+      else {
+        const p = weekStart().split("-").map(Number);
+        const ini = new Date(p[0], p[1] - 1, p[2] - (n - 1) * 7);
+        next.ciclo = { ini: ini.getFullYear() + "-" + pad2(ini.getMonth() + 1) + "-" + pad2(ini.getDate()) };
+      }
+      try { saveState(next); } catch (err) { note("No se pudo guardar en este navegador."); return; }
+      state = next;
+      state.days.forEach((d) => renderBody(d.id));
+      note(n ? "Listo: estás en la semana " + n + " del ciclo." : "Ciclo apagado.");
       return;
     }
     if (ev.target.id === "rt-auto") {
@@ -2956,7 +3181,7 @@ react-dom/cjs/react-dom.production.min.js:
 
   function entrenoHoy() {
     const k = todayKey();
-    return state.days.some((d) => flat(d).some((it) =>
+    return state.days.some((d) => flatTodo(d).some((it) =>
       (it.hist || []).some((s) => s.d === k && s.sets.some(hasVal))));
   }
 
@@ -3564,7 +3789,7 @@ react-dom/cjs/react-dom.production.min.js:
     const porSemana = entren.filter((d) => d.id === TODAY);
     if (porSemana.length) return porSemana[0];
     let ultimo = null, fecha = "";
-    entren.forEach((d) => flat(d).forEach((it) => (it.hist || []).forEach((s) => {
+    entren.forEach((d) => flatTodo(d).forEach((it) => (it.hist || []).forEach((s) => {
       if (s.d && s.d > fecha && s.sets.some(hasVal)) { fecha = s.d; ultimo = d; }
     })));
     if (!ultimo) return entren[0];
@@ -3687,7 +3912,7 @@ react-dom/cjs/react-dom.production.min.js:
   /* ───── Historial de entrenamientos ───── */
   function sesiones() {
     const dias = {};
-    state.days.forEach((d) => flat(d).forEach((it) => (it.hist || []).forEach((s) => {
+    state.days.forEach((d) => flatTodo(d).forEach((it) => (it.hist || []).forEach((s) => {
       if (!s.d) return;
       const hechas = s.sets.filter(hasVal);
       if (!hechas.length) return;
@@ -3892,14 +4117,16 @@ react-dom/cjs/react-dom.production.min.js:
   }
   function rutinaSinHistorial() {
     return clone(state.days).map((d) => {
-      const limpiar = (it) => { delete it.hist; return it; };
+      if (d.enCasa) cambiarLugar(d);                 /* el link sale siempre con la versión de gimnasio */
+      const limpiar = (it) => { delete it.hist; if (it.alt) delete it.alt.hist; return it; };
       (d.blocks || []).forEach((b) => { if (b.items) b.items.forEach(limpiar); else limpiar(b); });
       (d.activation || []).forEach(limpiar);
+      (d.items || []).forEach(limpiar);
       return d;
     });
   }
   async function linkRutina(paraQuien) {
-    const cod = await codificarRutina({ de: MARCA, para: paraQuien || "", dias: rutinaSinHistorial() });
+    const cod = await codificarRutina({ de: MARCA, para: paraQuien || "", dias: rutinaSinHistorial(), ciclo: state.ciclo ? 1 : 0 });
     const base = String(CFG.sitio || location.origin + location.pathname).split("#")[0].split("?")[0];
     return base + "#rutina=" + cod;
   }
@@ -3930,12 +4157,18 @@ react-dom/cjs/react-dom.production.min.js:
     if (!p) return;
     const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
     const viejos = {};
+    const sumar = (n, hh) => { if (n && hh && hh.length) viejos[norm(n)] = (viejos[norm(n)] || []).concat(hh); };
     state.days.forEach((d) => {
-      flat(d).concat(d.activation || []).forEach((it) => { if (it.hist && it.hist.length) viejos[norm(it.n)] = (viejos[norm(it.n)] || []).concat(it.hist); });
+      flat(d).concat(d.activation || []).forEach((it) => { sumar(it.n, it.hist); if (it.alt) sumar(it.alt.n, it.alt.hist); });
     });
     const dias = clone(p.dias);
-    dias.forEach((d) => flat(d).concat(d.activation || []).forEach((it) => { it.hist = viejos[norm(it.n)] || []; }));
+    dias.forEach((d) => flat(d).concat(d.activation || []).forEach((it) => {
+      it.hist = viejos[norm(it.n)] || [];
+      if (it.alt && it.alt.n) it.alt.hist = viejos[norm(it.alt.n)] || [];
+    }));
+    const ciclo = p.ciclo ? state.ciclo || { ini: weekStart() } : state.ciclo;
     state = { v: 1, days: dias };
+    if (ciclo) state.ciclo = ciclo;
     try { saveState(state); localStorage.removeItem(KEY_PEND); } catch (err) { /* sin almacenamiento */ }
     edit = null;
     mount();
@@ -4502,7 +4735,7 @@ react-dom/cjs/react-dom.production.min.js:
 
   function entrenoPorDia() {
     const dias = {};
-    state.days.forEach((d) => flat(d).forEach((it) => (it.hist || []).forEach((s) => {
+    state.days.forEach((d) => flatTodo(d).forEach((it) => (it.hist || []).forEach((s) => {
       if (!s.d) return;
       const hechas = s.sets.filter(hasVal);
       if (!hechas.length) return;
@@ -5119,7 +5352,7 @@ react-dom/cjs/react-dom.production.min.js:
   /* ───── Récords personales: más peso, o mismas reps con más peso ───── */
   function recordsEntre(desde, hasta) {
     const vistos = {};
-    state.days.forEach((d) => flat(d).forEach((it) => {
+    state.days.forEach((d) => flatTodo(d).forEach((it) => {
       const ses = (it.hist || []).filter((s) => s.d).slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
       let top = null;
       ses.forEach((s) => {
@@ -5840,9 +6073,10 @@ react-dom/cjs/react-dom.production.min.js:
   document.body.appendChild(GO);
   let go = null;   /* { dia, lista, i, sets: {i: [{r,p,ok}]}, inicio, fin } */
 
-  function listaGo(d) {
+  function listaGo(d, tarde) {
     const l = [];
     (d.blocks || d.items || []).forEach((b) => {
+      if (!!b.tarde !== !!tarde) return;
       if (b.type) b.items.forEach((it, j) => l.push({ it: it, ss: b.type === "ss", letra: LETTERS.charAt(j), ultimo: j === b.items.length - 1, r: b.r || it.r }));
       else l.push({ it: b, r: b.r });
     });
@@ -5856,7 +6090,9 @@ react-dom/cjs/react-dom.production.min.js:
     const o = objetivoHoy(it);
     const ant = prev ? prev.sets.filter(hasVal) : [];
     const se = parseInt(it.se, 10);
-    const n = Math.min(12, Math.max(isNaN(se) ? 0 : se, ant.length, hoy ? hoy.sets.length : 0, 1));
+    const des = enDescarga() && !!diaDe(it);
+    const n = des ? Math.max(1, Math.ceil((isNaN(se) ? ant.length || 2 : se) / 2), hoy ? hoy.sets.filter(hasVal).length : 0)
+      : Math.min(12, Math.max(isNaN(se) ? 0 : se, ant.length, hoy ? hoy.sets.length : 0, 1));
     const out = [];
     for (let k = 0; k < n; k++) {
       const ya = hoy && hoy.sets[k] && hasVal(hoy.sets[k]) ? hoy.sets[k] : null;
@@ -5866,26 +6102,31 @@ react-dom/cjs/react-dom.production.min.js:
     }
     return out;
   }
+  function sesionHoyGo(it) {
+    it.hist = it.hist || [];
+    let s = it.hist.filter((z) => z.d === todayKey())[0];
+    if (!s) { s = { d: todayKey(), sets: [] }; if (enDescarga() && diaDe(it)) s.dl = 1; it.hist.push(s); }
+    return s;
+  }
   function guardarSerieGo(x, k, set) {
     const it = x.it;
     it.hist = it.hist || [];
-    let s = it.hist.filter((z) => z.d === todayKey())[0];
-    if (!s) { s = { d: todayKey(), sets: [] }; it.hist.push(s); }
+    const s = sesionHoyGo(it);
     while (s.sets.length <= k) s.sets.push({ r: "", p: "" });
     s.sets[k] = set ? { r: set.r, p: set.p } : { r: "", p: "" };
     try { saveState(state); } catch (err) { showStatus("No se pudo guardar en este navegador", 3000); }
   }
 
-  function abrirGo(dayId, desde) {
+  function abrirGo(dayId, desde, tarde) {
     const d = dayById(dayId);
     if (!d) return;
-    const lista = listaGo(d);
+    const lista = listaGo(d, tarde);
     if (!lista.length) return;
     const sets = {};
     lista.forEach((x, i) => { sets[i] = seriesGo(x); });
     let i = typeof desde === "number" ? desde : lista.findIndex((x, n) => sets[n].some((z) => !z.ok));
     if (i < 0) i = 0;
-    go = { dia: dayId, lista: lista, sets: sets, i: i, inicio: Date.now(), fin: false };
+    go = { dia: dayId, lista: lista, sets: sets, i: i, inicio: Date.now(), fin: false, tarde: !!tarde };
     audioOn();
     renderGo();
     GO.hidden = false;
@@ -5922,9 +6163,12 @@ react-dom/cjs/react-dom.production.min.js:
     const porTiempo = /\d\s*(s|seg|min|'|"|″|′)/i.test(String(it.re || ""));
     if (it.se || it.re) chips.push((it.se ? it.se + " series" : "") + (it.se && it.re ? " · " : "") + (it.re ? it.re + (porTiempo ? "" : " repes") : "") + (it.sq ? " " + it.sq : ""));
     if (x.r) chips.push("descanso " + x.r);
+    const rr = rirHoy(d, it);
+    if (rr) chips.push(rirTxt(rr));
+    const hoyS = (it.hist || []).filter((s) => s.d === todayKey())[0];
     let h = '<div class="go-in" style="--c:' + d.c + '">' +
       '<div class="go-top"><button type="button" class="ib go-x" data-go="salir" aria-label="Salir">' + XIC + "</button>" +
-      '<div class="go-tt"><b>' + esc(d.day) + "</b><span>" + esc(d.title) + "</span></div>" +
+      '<div class="go-tt"><b>' + esc(d.day) + "</b><span>" + esc(go.tarde ? tituloTarde(d) : d.title) + "</span></div>" +
       '<span class="go-n">' + (go.i + 1) + "/" + go.lista.length + "</span></div>" +
       '<div class="go-prog">' + go.lista.map((_, n) => '<i class="' + (go.sets[n].every((z) => z.ok) ? "ok" : n === go.i ? "on" : "") + '"></i>').join("") + "</div>" +
       '<div class="go-ej">' +
@@ -5944,6 +6188,7 @@ react-dom/cjs/react-dom.production.min.js:
             '<input class="go-v" data-go-in="p" data-k="' + k + '" inputmode="decimal" value="' + esc(z.p) + '" placeholder="—" aria-label="Kilos serie ' + (k + 1) + '"><button type="button" class="go-pm" data-go="p+" data-k="' + k + '" aria-label="Más peso">+</button><small>kg</small></div>' +
           '<button type="button" class="go-ok" data-go="ok" data-k="' + k + '" aria-pressed="' + z.ok + '" aria-label="Serie hecha">' + CHECK + "</button></li>").join("") + "</ol>" +
       '<button type="button" class="btn lnk go-mas" data-go="mas">+ Agregar serie</button>' +
+      molHtml(hoyS ? hoyS.mo : undefined, "data-go") +
       (descanso ? '<div class="go-rest"><p>Descanso</p><b class="go-rt">' + mmss(descanso.left) + '</b><div class="go-rb"><i style="width:' + Math.round((1 - descanso.left / descanso.total) * 100) + '%"></i></div>' +
         '<div class="go-ra"><button type="button" class="btn alt" data-go="d+">+30 s</button><button type="button" class="btn pri" data-go="d-ok">Listo, sigo</button></div></div>' : "") +
       '<div class="go-nav"><button type="button" class="btn alt" data-go="ant"' + (go.i ? "" : " disabled") + ">‹ Anterior</button>" +
@@ -5985,6 +6230,14 @@ react-dom/cjs/react-dom.production.min.js:
     if (a === "mas") { const u = sets[sets.length - 1] || { r: "", p: "" }; sets.push({ r: u.r, p: u.p, ok: false }); return renderGo(); }
     if (a === "d+") { if (tm) { tm.endAt += 30000; tm.total += 30; tm.left += 30; } return renderGo(); }
     if (a === "d-ok") { tmStop(); return renderGo(); }
+    if (a === "mol") {
+      const s = sesionHoyGo(go.lista[go.i].it);
+      const v = Number(b.dataset.v);
+      if (s.mo === v) delete s.mo; else s.mo = v;
+      try { saveState(state); } catch (err) { showStatus("No se pudo guardar en este navegador", 3000); }
+      sfx("toque");
+      return renderGo();
+    }
     if (a === "pr") { const l = recordsEntre(todayKey(), todayKey()); if (l[Number(b.dataset.i)]) compartirRecord(l[Number(b.dataset.i)]); return; }
     if (!z) return;
     if (a === "r-" || a === "r+") { z.r = String(Math.max(0, (num(z.r) || 0) + (a === "r+" ? 1 : -1))); if (z.ok) guardarSerieGo(go.lista[go.i], k, z); sfx("toque"); return renderGo(); }
@@ -6039,9 +6292,12 @@ react-dom/cjs/react-dom.production.min.js:
     const l = listaGo(d);
     if (!l.length || d.kind === "rest") return "";
     const hechos = l.filter((x) => todaySets(x.it).length).length;
+    const lt = listaGo(d, true), ht = lt.filter((x) => todaySets(x.it).length).length;
     return '<button type="button" class="btn pri go-start" data-act="go-start" data-day="' + d.id + '">' +
       (hechos >= l.length ? "✓ Entrenamiento hecho · ver" : hechos ? "▶ Seguir entrenamiento · " + hechos + "/" + l.length : "▶ Empezar entrenamiento") + "</button>" +
-      (hechos ? "" : '<p class="go-hint">Un ejercicio por pantalla, la app te dice cuánto levantar y el descanso arranca solo.</p>');
+      (hechos ? "" : '<p class="go-hint">Un ejercicio por pantalla, la app te dice cuánto levantar y el descanso arranca solo.</p>') +
+      (lt.length ? '<button type="button" class="btn alt go-start go-tarde" data-act="go-start" data-day="' + d.id + '" data-tarde="1">' +
+        (ht >= lt.length ? "✓ " + esc(tituloTarde(d)) + " · hecho" : "▶ " + esc(tituloTarde(d)) + (ht ? " · " + ht + "/" + lt.length : "")) + "</button>" : "");
   }
   function pintarGoBoton(id) {
     const d = dayById(id), el = document.getElementById("rtgo-" + id);
@@ -6052,7 +6308,7 @@ react-dom/cjs/react-dom.production.min.js:
     if (!b) return;
     ev.stopPropagation();
     sfx("toque");
-    abrirGo(b.dataset.day);
+    abrirGo(b.dataset.day, undefined, b.dataset.tarde === "1");
   }, true);
   window.addEventListener("shell-tab", (ev) => { if (ev.detail === "entreno") state.days.forEach((d) => pintarGoBoton(d.id)); });
 

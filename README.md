@@ -58,7 +58,7 @@ Cuando alguien paga, te escribe por WhatsApp. Generás el código en el panel y 
 
 ## Panel de códigos
 
-Entrá a **https://brian-ponce.netlify.app/panel**, escribí `PONCE-2026` donde dice XXXX-XXXX y tocá **Entrar**.
+Entrá a **https://brian-ponce.netlify.app/panel**, escribí la clave de Mi negocio (variable `CLAVE_VENTAS` de Netlify) donde dice XXXX-XXXX y tocá **Entrar**. Si te la olvidaste: Netlify → Project configuration → Environment variables → `CLAVE_VENTAS`.
 También sirve escribir la clave en la pantalla "Tu acceso" de la app. Si ya estás adentro como admin: Entreno → Respaldo y ajustes → **Generar código de cliente**.
 
 - **Acceso**: 3 meses, 1 año o para siempre (también 1 y 6 meses).
@@ -76,6 +76,14 @@ Hay 6 rutinas listas (principiante, ganar músculo, bajar grasa, en casa, glúte
 1. Entrá a la app como admin y armá o editá la rutina del cliente (pestaña Entreno → tocá un ejercicio → Editar, o "+ Agregar ejercicio").
 2. Entreno → **Respaldo y ajustes** → poné el nombre del cliente → **Mandar esta rutina por WhatsApp**.
 3. El cliente abre el link y toca **Cargar mi rutina**. Lo que ya tenía anotado de los ejercicios que se repiten se mantiene.
+4. Si el link se abre en el navegador y no en la app (pasa en iPhone con la app en la pantalla de inicio), el cliente lo copia y lo pega en Entreno → Respaldo y ajustes → **Cargar la rutina del link**.
+
+## Ciclo, casa, tarde y molestias
+
+- **Ciclo de 5 semanas:** Respaldo y ajustes → *Ciclo de 5 semanas* → en qué semana estás. Cada día muestra la semana y cada ejercicio su RIR (grandes 3-2-2-1, chicos 2-1-1-fallo en la última); la semana 5 es de descarga: la mitad de las series y el mismo peso. Si dos semanas no subís nada, elegí directamente la 5.
+- **Gimnasio / En casa:** si los ejercicios tienen variante de casa (Editar → *Variante en casa*), arriba del día aparece el botón. Cambia todos los ejercicios del día y cada lugar guarda su propio historial.
+- **A la tarde:** un bloque con `tarde` en la rutina (por ejemplo, la pulseada en casa) va en su propia sección y con su botón de modo entrenamiento. No hace falta para cerrar el día.
+- **¿Te molestó algo?:** al anotar (o en el modo entrenamiento) se marca Nada, Poco, Bastante o Mucho. Con Bastante o Mucho, la próxima vez la app propone un 20% menos de peso o la variante de casa.
 
 ## Prueba gratis y recomendados
 

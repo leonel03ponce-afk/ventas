@@ -38,7 +38,7 @@ Este archivo es el traspaso completo de una conversación larga con Claude (octu
 
 **Páginas y paneles:**
 - Públicas: `/` (app), `/planes.html` (venta), `/gracias.html`, `/vendedores.html`, `/guia-vendedores.html`, `/ranking.html`.
-- Privadas: `/ventas.html` = **Mi negocio** (clientes, vencimientos, ventas, vendedores, comisiones, ventas a mano, mandar rutinas, bajar CSV; clave = variable `CLAVE_VENTAS` de Netlify) y `/panel` = panel de códigos (clave `PONCE-2026`, que también está en `config.js`, o sea que es pública).
+- Privadas: `/ventas.html` = **Mi negocio** (clientes, vencimientos, ventas, vendedores, comisiones, ventas a mano, mandar rutinas, bajar CSV; clave = variable `CLAVE_VENTAS` de Netlify) y `/panel` (o `/?panel`) = panel de códigos y entrada como admin en la app. **Las dos usan la misma clave: `CLAVE_VENTAS`** (la vieja `PONCE-2026` ya no existe). Si Brian se la olvida: Netlify → Project configuration → Environment variables → `CLAVE_VENTAS` (verla o poner una nueva; después hace falta una publicación nueva para que la tomen las funciones).
 - Tablero viejo de vendedores (ya no se usa): https://claude.ai/artifact/Lq4khHvoPukjcEGxbhPzah
 
 **Secretos:** `MP_ACCESS_TOKEN`, `CLAVE_VENTAS`, `HOTMART_HOTTOK` (y opcionales `VAPID_PUBLIC`, `VAPID_PRIVATE`, `AVISOS_CONTACTO`) viven **solo** en Netlify → Environment variables. **Nunca** en el repo, en un archivo ni en el chat. El repo puede ser público.
@@ -81,8 +81,13 @@ Tiene varios `<script>`. Los importantes:
   - `Avisos push de los hábitos diarios` (`activarPush`, `sincronizarPush`, `probarAvisos` = prueba paso a paso, `avisoLocal` = respaldo que avisa desde el teléfono si la app está abierta o en segundo plano).
   - `Arranque` (primera vez: nombre → cómo se usa → objetivo y datos → hábitos con horario → ¿Finanzas? → instalar y avisos).
   - `Modo entrenamiento` (`abrirGo`, `renderGo`, `listaGo`): un ejercicio por pantalla, series con +/− y ✓, descanso automático, superseries, resumen final.
+  - `Ciclo de 5 semanas` (`CICLO`, `semanaCiclo`, `rirHoy`, `cicloHtml`): RIR por semana (3/2, 2/1, 2/1, 1/fallo en la última, descarga 4/3). Grandes = ejercicios sueltos con 2' o más de descanso (o `g: 1`). En descarga: la mitad de las series, mismo peso, y esas sesiones (`dl: 1`) no cuentan para cuánto levantar después. Se activa en Respaldo y ajustes o con `ciclo: 1` en el link.
+  - `Gimnasio ↔ casa` (`cambiarLugar`, `alternarCasa`, `lugarHtml`): cada ejercicio puede tener `alt: {n, hist}`; el botón intercambia nombre e historial, así cada lugar progresa por su lado. El día queda con `enCasa: true`. Las sumas (semana, racha, resumen, récords, CSV) usan `flatTodo` para contar las dos.
+  - Molestias (`molHtml`): en el editor y en el modo entrenamiento, "¿Te molestó algo?" guarda `mo` (0, 2, 5 u 8) en la sesión; con 5 u 8, la próxima vez `objetivoHoy` propone un 20% menos (y si pasa dos veces seguidas, cambiar o consultar).
 - **Script de acceso** (al final): pantalla de código, panel de admin, códigos, "Recomendá y ganá" (`window.__linkRef`).
 - El shell de pestañas: `window.__irA("hoy"|"entreno"|"sistema"|"plata"|"resumen"|"armar")` y evento `shell-tab`.
+
+**Campos de la rutina** (en `rutina-cliente` y en los links): por día `tope` (RIR mínimo, ej. 2 antes de un partido) y `enCasa`; por bloque `tarde: 1` + `tt` (título, ej. "Pulseada en casa": se anota pero no cuenta para cerrar el día y tiene su propio botón de modo entrenamiento); por ejercicio `alt` y `g`; en la rutina `ciclo: { ini: "lunes de la semana 1" }`; por sesión `dl` y `mo`. El link lleva `ciclo: 1` si el que lo manda lo tiene activado.
 
 ### 4.3 Datos del alumno (todo en su teléfono, `localStorage`)
 `rutina-cliente` (rutina + historial de series), `rutina-cliente-nombre`, `-peso`, `-medidas`, `-nutri`, `-proteina`, `-agua`, `-dias` (% del día para la racha), `-descanso`, `-logros`, `-bienvenida` (ya hizo el arranque), `sistema:v1` (hábitos), `plata:v1` (finanzas: mov, pres, metas, hab, habLog, cuentas), `finanzas:on`, `push:cfg`, `push:ult`, `push:local`, `acceso:*` (código, referido). **No hay cuentas ni base de datos de alumnos**: si cambia de celular, pierde los datos (decisión del dueño, ver 3.6).
@@ -144,3 +149,4 @@ Tiene varios `<script>`. Los importantes:
 12. Página de venta con la app por dentro (capturas reales), "Por qué esta vez sí", lo que incluye con referencia de apps sueltas, precio por día y "Cómo arrancás".
 13. (Brian) Plan de 3 meses a $26.700.
 14. (Brian, 08/11) Pago único de $70.000 como Ritmo (US$49 afuera), comisión 43% de cada venta, sin renovaciones.
+15. (24/12) Entreno: ciclo de 5 semanas con RIR y descarga, botón Gimnasio / En casa con la variante de cada ejercicio, bloque de la tarde aparte, "¿Te molestó algo?" que baja el peso la vez siguiente, y cargar una rutina pegando el link en Respaldo y ajustes (para iPhone, donde el link se abre en Safari y no en la app).
