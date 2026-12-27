@@ -71,6 +71,14 @@ Los códigos y los recomendadores quedan guardados en el teléfono donde los gen
 
 Hay 6 rutinas listas (principiante, ganar músculo, bajar grasa, en casa, glúteos y avanzado): **Mi negocio → Clientes → Mandar rutina**, elegís una y se abre el WhatsApp del cliente con el link. Detalle de cada una en `rutinas/RUTINAS-BASE.md`. Todas llegan con el ciclo de 5 semanas prendido y, las de gimnasio, con la variante en casa de cada ejercicio (tabla `CASA` en `rutinas/generar.py`). Para cambiarlas, editá `rutinas/generar.py` y corré `python3 rutinas/generar.py`.
 
+## Armar una rutina con IA
+
+**Mi negocio → Rutinas → Armar una rutina con IA** (o Clientes → Mandar rutina → **0**, que ya pone el nombre y el WhatsApp): objetivo, días (de lunes a viernes), minutos, dónde entrena, nivel, molestias y notas. En 30 segundos a 2 minutos aparece la rutina para revisar, con la variante de casa de cada ejercicio, el ciclo de 5 semanas y "RIR mínimo 2" el día antes de un deporte. Se manda con **Mandar por WhatsApp** o **Copiar mensaje**.
+
+- Usa la **IA de Netlify** (AI Gateway): no hay cuenta ni clave de IA que crear, se paga con los créditos del mes (180 créditos por dólar). Cada rutina sale entre 10 y 20 créditos.
+- **Tope:** 300 créditos de IA por ciclo (del 13 al 12; se cambia con la variable `IA_TOPE_CREDITOS`). Al llegar, deja de armar hasta el 13. El contador está en la misma pestaña. Si los créditos de Netlify se terminan, se pausan todos los sitios: por eso el tope.
+- Cómo está hecho: `netlify/functions/rutina-ia-background.mjs` (arma la rutina en segundo plano, hasta 15 min), `netlify/functions/rutina-ia.mjs` (`/api/rutina-ia`: cómo va el pedido y cuánto se gastó) y `netlify/lib/rutina-ia.mjs` (el pedido a la IA, los modelos a probar en orden, el paso al formato de la app y el link). La tabla de casa, el descanso y la movilidad salen de `rutinas/generar.py` (`netlify/lib/rutinas-datos.mjs`, generado).
+
 ## Rutina personalizada por link
 
 1. Entrá a la app como admin y armá o editá la rutina del cliente (pestaña Entreno → tocá un ejercicio → Editar, o "+ Agregar ejercicio").

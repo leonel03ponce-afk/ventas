@@ -257,4 +257,10 @@ for r, s in zip(RUTINAS, salida):
         md.append("")
     md += ["[Link de la rutina](" + s["link"] + ")", ""]
 (AQUI / "RUTINAS-BASE.md").write_text("\n".join(md), encoding="utf-8")
+# Lo mismo que usa el servidor para armar rutinas con IA (netlify/lib/rutina-ia.mjs): una sola tabla para todo
+(AQUI.parent / "netlify" / "lib" / "rutinas-datos.mjs").write_text(
+    "/* Generado por rutinas/generar.py: no lo edites a mano */\n"
+    "export const CASA = " + json.dumps(CASA, ensure_ascii=False, indent=1) + ";\n"
+    "export const DESCANSO = " + json.dumps(descanso(), ensure_ascii=False) + ";\n"
+    "export const MOVILIDAD = " + json.dumps(MOVILIDAD, ensure_ascii=False) + ";\n", encoding="utf-8")
 for s in salida: print(s["id"], len(s["link"]))

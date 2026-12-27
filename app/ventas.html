@@ -132,6 +132,12 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 .listo { margin-top: 14px; padding: 18px; background: var(--panel); border: 1px solid var(--gold); display: grid; gap: 10px; }
 .listo .cod { font-size: 34px; color: var(--gold); text-align: center; }
 .nota { margin-top: 10px; font-size: 13px; color: var(--dimmer); }
+.ia-ej { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 5px; font-size: 14px; }
+.ia-ej b { color: var(--gold); font-weight: 700; white-space: nowrap; }
+.ia-ej small { display: block; color: var(--dimmer); font-size: 12px; }
+.ia-ej .ss { color: var(--dim); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.ia-ej .ia-ej { margin-top: 4px; }
+.ia-res { white-space: pre-wrap; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -197,7 +203,26 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 
     <!-- RUTINAS -->
     <section data-v="rutinas" hidden>
-      <p class="sub" style="margin-top:14px">Rutinas base listas para mandar. El cliente abre el link y toca <b>Cargar mi rutina</b>. Para mandársela a alguien en particular, andá a <b>Clientes → Mandar rutina</b>.</p>
+      <h2>Armar una rutina con IA</h2>
+      <p class="sub" style="margin:-4px 0 0">Completá lo que sepas del alumno. La IA arma la rutina con la versión de casa de cada ejercicio y el ciclo de 5 semanas. La revisás y se la mandás.</p>
+      <form class="form" id="ia-f" autocomplete="off">
+        <label>Para quién<input name="nombre" placeholder="Nombre del alumno"></label>
+        <label>WhatsApp (opcional)<input name="tel" inputmode="tel" placeholder="Ej: 11 2345 6789"></label>
+        <label>Objetivo<select name="objetivo"><option>Ganar músculo</option><option>Bajar grasa sin perder músculo</option><option>Fuerza</option><option>Glúteos y piernas</option><option>Volver a arrancar y sentirse mejor</option></select></label>
+        <label>Días por semana<select name="dias"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <label>Minutos por sesión<select name="minutos"><option>30</option><option>45</option><option selected>60</option><option>75</option><option>90</option></select></label>
+        <label>Dónde entrena<select name="lugar"><option value="gimnasio">Gimnasio completo</option><option value="ambos">Gimnasio y a veces en casa</option><option value="casa">En casa con mancuernas y banda</option><option value="nada">En casa sin nada</option></select></label>
+        <label>Nivel<select name="nivel"><option value="principiante">Nunca entrenó o vuelve de mucho</option><option value="intermedio" selected>Entrena hace unos meses</option><option value="avanzado">Más de un año</option></select></label>
+        <label>Sexo (opcional)<select name="sexo"><option value="">—</option><option>Hombre</option><option>Mujer</option></select></label>
+        <label class="full">Molestias o lesiones<input name="molestias" placeholder="Ej: le duele la espalda baja si está mucho sentado"></label>
+        <label class="full">Notas<textarea name="notas" placeholder="Ej: juega al fútbol los sábados, quiere más brazos, entrena a las 6 de la mañana"></textarea></label>
+        <div class="full"><button class="btn" type="submit" id="ia-btn">Armar con IA</button></div>
+      </form>
+      <p class="msg" id="ia-msg"></p>
+      <p class="nota" id="ia-uso"></p>
+      <div class="lista" id="ia-res" style="margin-top:10px"></div>
+      <h2>Rutinas base</h2>
+      <p class="sub" style="margin-top:-4px">Rutinas base listas para mandar. El cliente abre el link y toca <b>Cargar mi rutina</b>. Para mandársela a alguien en particular, andá a <b>Clientes → Mandar rutina</b>.</p>
       <p class="nota">Para ajustarla a una persona: abrí el link en tu celu, cargala en tu app, cambiá lo que quieras y mandala desde Entreno → Respaldo y ajustes.</p>
       <div class="lista" id="rut-lista" style="margin-top:12px"></div>
     </section>
@@ -427,6 +452,76 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
   }
   function pintarTodo() { pintarResumen(); pintarClientes(); pintarVendedores(); pintarVentas(); pintarRutinas(); }
 
+  /* ───── armar rutina con IA: la IA de Netlify, pagada con los créditos del mes (tope en el servidor) ───── */
+  function iaGet(q) {
+    return fetch("/api/rutina-ia" + (q || ""), { headers: { "x-clave": clave } }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || (r.status === 404 ? "La IA todavía no está publicada en este sitio." : "Error " + r.status)); return d; });
+    });
+  }
+  function iaUso() {
+    if (!clave) return;
+    iaGet().then(function (d) {
+      $("ia-uso").textContent = d.activa === false ? "La IA de Netlify todavía no está activa en este sitio (revisá que el plan esté pago)." :
+        "IA este mes: " + Math.round(d.creditos) + " de " + d.tope + " créditos · " + d.veces + (d.veces === 1 ? " rutina" : " rutinas") + ". Se reinicia el 13.";
+    }).catch(function () { $("ia-uso").textContent = ""; });
+  }
+  function msgRutinaIA(nombre, j) {
+    var dias = j.dias.map(function (d) { return d.title; });
+    return "¡Hola " + String(nombre || "").split(" ")[0] + "! 💪 Te armé tu rutina a medida: " + dias.length + " días (" + dias.join(" · ") + ").\n" +
+      "Abrí este link desde el celu y tocá \"Cargar mi rutina\":\n" + j.link + "\nCualquier duda me escribís.";
+  }
+  function iaPintar(j, nombre, tel) {
+    var ej = function (x) {
+      return "<li>" + esc(x.n) + " <b>" + esc(x.se && x.re ? x.se + "×" + x.re : x.se || x.re || "") + "</b>" + (x.sq ? " " + esc(x.sq) : "") +
+        (x.alt ? "<small>En casa: " + esc(x.alt.n) + "</small>" : "") + (x.note ? "<small>" + esc(x.note) + "</small>" : "") + "</li>";
+    };
+    var msg = msgRutinaIA(nombre, j), wl = waLink(tel, msg);
+    $("ia-res").innerHTML = '<div class="item"><div class="top"><span class="nom">' + esc(j.nombre) + '</span><span class="dato">' + esc(String(Math.round(j.creditos || 0))) + " créditos</span></div>" +
+      (j.resumen ? '<p class="dato ia-res">' + esc(j.resumen) + "</p>" : "") +
+      '<div class="acc">' + (wl ? '<a class="btn wa mini" target="_blank" rel="noopener" href="' + esc(wl) + '">Mandar por WhatsApp</a>' : "") +
+      '<button type="button" class="btn alt mini" data-copiar="' + esc(msg) + '">Copiar mensaje</button>' +
+      '<button type="button" class="btn alt mini" data-copiar="' + esc(j.link) + '">Copiar link</button>' +
+      '<a class="btn alt mini" target="_blank" rel="noopener" href="' + esc(j.link) + '">Abrir</a></div></div>' +
+      j.dias.map(function (d) {
+        return '<div class="item"><div class="top"><span class="nom">' + esc(d.day + " · " + d.title) + '</span><span class="dato">' + esc(d.focus || "") + (d.tope ? " · RIR mínimo " + d.tope : "") + "</span></div>" +
+          '<ol class="ia-ej">' + d.blocks.map(function (b) {
+            return b.type ? '<li><span class="ss">Superserie' + (b.r ? " · descanso " + esc(b.r) : "") + '</span><ol class="ia-ej">' + b.items.map(ej).join("") + "</ol></li>" : ej(b);
+          }).join("") + "</ol>" + (d.cardio ? '<p class="dato">Cardio: ' + esc(d.cardio) + "</p>" : "") + "</div>";
+      }).join("") +
+      '<p class="nota">Para cambiar algo: tocá Abrir, cargala en tu app (entrando como admin), editala y mandala desde Entreno → Respaldo y ajustes. O tocá Armar con IA de nuevo con más notas.</p>';
+  }
+  function iaEsperar(id, t0, nombre, tel) {
+    setTimeout(function () {
+      iaGet("?job=" + id).then(function (j) {
+        if (j.estado === "listo") { $("ia-msg").textContent = "Lista. Revisala antes de mandarla."; $("ia-btn").disabled = false; iaPintar(j, nombre, tel); iaUso(); return; }
+        if (j.estado === "error") { $("ia-msg").textContent = j.error || "No se pudo armar."; $("ia-btn").disabled = false; iaUso(); return; }
+        if (Date.now() - t0 > 240000) { $("ia-msg").textContent = "Tardó demasiado. Probá de nuevo en un rato."; $("ia-btn").disabled = false; return; }
+        $("ia-msg").textContent = j.estado === "armando" ? "La IA está armando la rutina… (tarda entre 30 segundos y 2 minutos)" : "Arrancando…";
+        iaEsperar(id, t0, nombre, tel);
+      }).catch(function (e) { $("ia-msg").textContent = e.message; $("ia-btn").disabled = false; });
+    }, 4000);
+  }
+  $("ia-f").onsubmit = function (ev) {
+    ev.preventDefault();
+    var f = ev.target, datos = {};
+    ["nombre", "objetivo", "dias", "minutos", "lugar", "nivel", "sexo", "molestias", "notas"].forEach(function (k) { datos[k] = f.elements[k].value; });
+    var id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    $("ia-btn").disabled = true; $("ia-res").innerHTML = ""; $("ia-msg").textContent = "Mandando el pedido…";
+    fetch("/.netlify/functions/rutina-ia-background", { method: "POST", headers: { "x-clave": clave, "content-type": "application/json" }, body: JSON.stringify({ job: id, datos: datos }) })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status === 404 ? "La IA todavía no está publicada en este sitio." : "Error " + r.status);
+        iaEsperar(id, Date.now(), datos.nombre, f.elements.tel.value);
+      }).catch(function (e) { $("ia-msg").textContent = e.message; $("ia-btn").disabled = false; });
+  };
+  /* Desde Clientes → Mandar rutina → 0: el formulario con el nombre y el WhatsApp ya puestos */
+  function iaParaCliente(cl) {
+    var f = $("ia-f");
+    f.elements.nombre.value = cl.nombre || ""; f.elements.tel.value = cl.tel || "";
+    var tb = document.querySelector('#tabs [data-t="rutinas"]'); if (tb) tb.click();
+    f.scrollIntoView({ behavior: "smooth", block: "start" });
+    f.elements.objetivo.focus();
+  }
+
   function armarMeses() {
     var hoy = new Date().toISOString().slice(0, 7);
     var ms = [hoy].concat(D.ventas.map(function (v) { return mesDe(v.fecha); }));
@@ -484,6 +579,7 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
     try { localStorage.setItem("ventas:tab", b.getAttribute("data-t")); } catch (e) {}
     if (b.getAttribute("data-t") === "diag") cargarDiag();
     if (b.getAttribute("data-t") === "arr") cargarArr();
+    if (b.getAttribute("data-t") === "rutinas") iaUso();
   });
   $("d-recargar").onclick = cargarDiag;
   $("a-recargar").onclick = cargarArr;
@@ -500,7 +596,8 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
     if (b.hasAttribute("data-rutina")) {
       var cl = clientes().filter(function (c) { return c.id === b.getAttribute("data-rutina"); })[0];
       if (!cl || !RUT.length) return;
-      var op = prompt("¿Qué rutina le mandás a " + (cl.nombre || "este cliente") + "?\n" + RUT.map(function (r, i) { return (i + 1) + ". " + r.nombre; }).join("\n") + "\n\nEscribí el número:", "1");
+      var op = prompt("¿Qué rutina le mandás a " + (cl.nombre || "este cliente") + "?\n0. Armar una a medida con IA\n" + RUT.map(function (r, i) { return (i + 1) + ". " + r.nombre; }).join("\n") + "\n\nEscribí el número:", "0");
+      if (op !== null && String(op).trim() === "0") { iaParaCliente(cl); return; }
       var r = RUT[parseInt(op, 10) - 1];
       if (!r) return;
       var msg = msgRutina(cl.nombre, r), wl = waLink(cl.tel, msg);
