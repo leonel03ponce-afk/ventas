@@ -81,7 +81,7 @@ Hay 6 rutinas listas (principiante, ganar músculo, bajar grasa, en casa, glúte
 ## Ciclo, casa, tarde y molestias
 
 - **Ciclo de 5 semanas:** Respaldo y ajustes → *Ciclo de 5 semanas* → en qué semana estás. Cada día muestra la semana y cada ejercicio su RIR (grandes 3-2-2-1, chicos 2-1-1-fallo en la última); la semana 5 es de descarga: la mitad de las series y el mismo peso. Si dos semanas no subís nada, elegí directamente la 5.
-- **Gimnasio / En casa:** si los ejercicios tienen variante de casa (Editar → *Variante en casa*), arriba del día aparece el botón. Cambia todos los ejercicios del día y cada lugar guarda su propio historial.
+- **Gimnasio / En casa:** si los ejercicios tienen variante de casa (Editar → *Variante en casa*), arriba del día aparece el botón (y también en Hoy, abajo de la fila del entreno). Cambia todos los ejercicios del día y cada lugar guarda su propio historial. La rutina de entrada y las 6 rutinas base ya traen las variantes.
 - **A la tarde:** un bloque con `tarde` en la rutina (por ejemplo, la pulseada en casa) va en su propia sección y con su botón de modo entrenamiento. No hace falta para cerrar el día.
 - **¿Te molestó algo?:** al anotar (o en el modo entrenamiento) se marca Nada, Poco, Bastante o Mucho. Con Bastante o Mucho, la próxima vez la app propone un 20% menos de peso o la variante de casa.
 
