@@ -53,6 +53,31 @@ export function armarCodigo(secreto, serial, meses, hoy = new Date()) {
   return { code: pay + firma(secreto + pay), idx, vence };
 }
 
+/* ¿Sirve este código de acceso? Firma, dado de baja y vencimiento.
+   Lo usan /api/acceso (al activar la app) y Preguntale a Brian (en cada pregunta).
+   → { ok: true, c, vence }  o  { ok: false, error, vencido?, falta? } */
+const leerDos = (s) => AB.indexOf(s.charAt(0)) + AB.indexOf(s.charAt(1)) * 32;
+export const codigoLimpio = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+export async function revisarCodigo(origen, codigo) {
+  const c = codigoLimpio(codigo);
+  if (c.length !== 8) return { ok: false, error: "Ese código no tiene el formato correcto." };
+  const pay = c.slice(0, 4), chk = c.slice(4);
+  const lista = secretos();
+  if (!lista.length) return { ok: false, falta: true, error: "El sistema de códigos no está configurado. Escribime." };
+  if (!lista.some((s) => firma(s + pay) === chk)) return { ok: false, error: "Ese código no es válido." };
+  let bloqueados = [];
+  try { bloqueados = ((await leerConfig(origen)).acceso || {}).bloqueados || []; } catch (e) {}
+  if (bloqueados.includes(pay.slice(0, 2)) || (await tienda().get("bloq:" + c))) {
+    return { ok: false, error: "Ese código fue dado de baja. Si es un error, escribime." };
+  }
+  const meses = leerDos(pay.slice(2));
+  const vence = meses >= 1000 ? null : new Date(2026, meses + 1, 0, 23, 59, 59);
+  if (vence && vence < new Date()) {
+    return { ok: false, vencido: true, error: "Tu acceso venció el " + vence.getDate() + "/" + (vence.getMonth() + 1) + "/" + vence.getFullYear() + ". Escribime y lo renovamos." };
+  }
+  return { ok: true, c, vence };
+}
+
 export const tienda = () => getStore({ name: "ventas", consistency: "strong" });
 
 export function json(obj, status = 200, extra = {}) {

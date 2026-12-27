@@ -23,6 +23,11 @@ window.CONFIG = {
     palabraPrueba: "ARRANCO"                        /* la palabra que mandás por WhatsApp para activar la prueba */
   },
 
+  /* Preguntale a Brian: el alumno escribe una duda en la app y responde la IA de Netlify con la forma
+     de entrenar de Brian. porDia y porMes = preguntas por alumno (el mes va del 13 al 12, como los créditos).
+     activo: false lo apaga y en la app queda solo el WhatsApp. */
+  preguntas: { activo: true, porDia: 3, porMes: 40 },
+
   /* Precio en pesos. Desde el 08/11: un solo plan, PAGO ÚNICO, igual que Ritmo
      (ARS 70.000, con las mismas cuotas: las que ofrece Mercado Pago en el checkout).
      El cobro lo arma /api/pagar con este precio. "pago" es un link fijo de Mercado Pago
@@ -30,7 +35,7 @@ window.CONFIG = {
      "incluye" es la lista que se ve en la tarjeta del plan. */
   planes: [
     { id: "vida", nombre: "Para siempre", precio: 70000, meses: 0, detalle: "pago único · es tuyo para siempre · en cuotas con tarjeta", pago: "", destacado: "Pago único",
-      incluye: ["Rutina personalizada armada por Brian", "Tu día en una lista: entreno, comida, hábitos y plata", "Resumen semanal con puntaje y rango", "Récords, rangos y rachas para compartir", "Finanzas: cuentas a pagar, gastos y ahorro", "Plan de calorías y proteína", "Consultas por WhatsApp", "Todas las funciones nuevas que salgan"] }
+      incluye: ["Rutina personalizada armada por Brian", "Tu día en una lista: entreno, comida, hábitos y plata", "Resumen semanal con puntaje y rango", "Récords, rangos y rachas para compartir", "Finanzas: cuentas a pagar, gastos y ahorro", "Plan de calorías y proteína", "Dudas al toque con la IA de Brian y consultas por WhatsApp", "Todas las funciones nuevas que salgan"] }
   ],
 
   /* Accesos por tiempo: ya NO se venden sueltos ni se muestran en la venta.

@@ -779,6 +779,34 @@ body.bloqueado .fab, body.bloqueado .sheet { display: none !important; }
 .rt.sheet.on .sh-in { transform: none; }
 .rt .sh-top { display: flex; align-items: center; justify-content: space-between; }
 .rt .sh-top .card-k::before { background: var(--gold); }
+/* Preguntale a Brian */
+.rt.sheet.co { z-index: 10004; }
+.rt .co-card { --c: #A98BFF; }
+.rt .co-card .pan-b { display: flex; flex-wrap: wrap; gap: 8px; }
+.rt .co-s { margin-top: 4px; font: 400 13px/1.45 var(--sans); color: var(--muted); }
+.rt .co-ej { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 0 0 0 12px; font-size: 13.5px; color: var(--muted); background: rgba(169,139,255,.08); border: 1px solid rgba(169,139,255,.32); clip-path: var(--bevel-sm); }
+.rt .co-ej span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt .co-ej b { color: var(--ink); font-weight: 600; }
+.rt .co-l { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; max-height: 44vh; overflow-y: auto; overscroll-behavior: contain; }
+.rt .co-l:empty { display: none; }
+.rt .co-q { align-self: flex-end; max-width: 88%; padding: 9px 12px; font: 500 14px/1.4 var(--sans); color: #0B0715; background: var(--gold); clip-path: var(--bevel-sm); overflow-wrap: anywhere; }
+.rt .co-a { align-self: flex-start; max-width: 96%; padding: 10px 12px; font: 400 14.5px/1.5 var(--sans); color: var(--ink); background: rgba(169,139,255,.1); border-left: 3px solid #A98BFF; overflow-wrap: anywhere; }
+.rt .co-w { display: flex; gap: 5px; padding: 14px 14px; }
+.rt .co-w i { width: 7px; height: 7px; border-radius: 50%; background: #A98BFF; animation: co-pt 1s ease-in-out infinite; }
+.rt .co-w i:nth-child(2) { animation-delay: .15s; }
+.rt .co-w i:nth-child(3) { animation-delay: .3s; }
+@keyframes co-pt { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .rt .co-w i { animation: none; opacity: .7; } }
+.rt .co-ejs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.rt .co-ejs .chip { min-height: 34px; text-align: left; line-height: 1.25; padding: 6px 12px; color: var(--ink); }
+.rt .co-f { display: flex; gap: 8px; margin-top: 12px; align-items: stretch; }
+.rt .co-f textarea.in { flex: 1; height: auto; min-height: 50px; padding: 12px; font-size: 16px; line-height: 1.35; resize: none; }
+.rt .co-f .in[disabled] { opacity: .55; }
+.rt .co-f .btn[disabled] { opacity: .45; cursor: default; }
+.rt .co-n { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.rt .co-err { margin-top: 10px; font-size: 13.5px; line-height: 1.4; color: #FF8F5E; }
+.rt .co-wa { margin-top: 12px; width: 100%; }
+.rt .go-preg { display: block; margin: 10px auto 0; color: #A98BFF; white-space: normal; text-align: center; line-height: 1.3; }
 .rt .sh-tabs { --c: #E9B75B; }
 .rt .sh-tabs button { font-size: 12.5px; }
 .rt .sh-b { padding-top: 4px; }
@@ -1107,6 +1135,11 @@ if (!window.CONFIG) window.CONFIG = /*CFG*/{
     palabraPrueba: "ARRANCO"                        /* la palabra que mandás por WhatsApp para activar la prueba */
   },
 
+  /* Preguntale a Brian: el alumno escribe una duda en la app y responde la IA de Netlify con la forma
+     de entrenar de Brian. porDia y porMes = preguntas por alumno (el mes va del 13 al 12, como los créditos).
+     activo: false lo apaga y en la app queda solo el WhatsApp. */
+  preguntas: { activo: true, porDia: 3, porMes: 40 },
+
   /* Precio en pesos. Desde el 08/11: un solo plan, PAGO ÚNICO, igual que Ritmo
      (ARS 70.000, con las mismas cuotas: las que ofrece Mercado Pago en el checkout).
      El cobro lo arma /api/pagar con este precio. "pago" es un link fijo de Mercado Pago
@@ -1114,7 +1147,7 @@ if (!window.CONFIG) window.CONFIG = /*CFG*/{
      "incluye" es la lista que se ve en la tarjeta del plan. */
   planes: [
     { id: "vida", nombre: "Para siempre", precio: 70000, meses: 0, detalle: "pago único · es tuyo para siempre · en cuotas con tarjeta", pago: "", destacado: "Pago único",
-      incluye: ["Rutina personalizada armada por Brian", "Tu día en una lista: entreno, comida, hábitos y plata", "Resumen semanal con puntaje y rango", "Récords, rangos y rachas para compartir", "Finanzas: cuentas a pagar, gastos y ahorro", "Plan de calorías y proteína", "Consultas por WhatsApp", "Todas las funciones nuevas que salgan"] }
+      incluye: ["Rutina personalizada armada por Brian", "Tu día en una lista: entreno, comida, hábitos y plata", "Resumen semanal con puntaje y rango", "Récords, rangos y rachas para compartir", "Finanzas: cuentas a pagar, gastos y ahorro", "Plan de calorías y proteína", "Dudas al toque con la IA de Brian y consultas por WhatsApp", "Todas las funciones nuevas que salgan"] }
   ],
 
   /* Accesos por tiempo: ya NO se venden sueltos ni se muestran en la venta.
@@ -4227,9 +4260,13 @@ react-dom/cjs/react-dom.production.min.js:
     const nc = nutriCfg();
     h += cardPendiente() + cardCierre() + cardTuDia() + cardRecordsHoy() + (diaDeHoy() ? "" : cardEntreno()) + cardPilares() + (sistemaData() ? "" : cardSistema()) + (nc && !nutriEdit ? "" : cardNutri()) +
       progresoHoy(lg, nc) + (finOn() ? "" : '<p class="fin-on">💰 ¿Querés ordenar tu plata? <b>Finanzas</b> viene gratis con tu plan. <button type="button" class="btn sm alt" data-act="fin-on">Activar</button></p>');
-    h += '<section class="card rise"><p class="card-k">Tu entrenador</p><p class="card-t">' + esc(MARCA) + "</p>" +
-      '<p class="card-s">Dudas, cambios o una rutina hecha a tu medida: escribime al ' + esc(TEL) + ".</p>" +
-      '<a class="btn alt" href="' + esc(waUrl("Hola " + MARCA + "! " + (nombre ? "Soy " + nombre + ". " : "") + "Te escribo por la rutina.")) + '" target="_blank" rel="noopener">Abrir WhatsApp</a></section>';
+    const wa = '<a class="btn alt" href="' + esc(waUrl("Hola " + MARCA + "! " + (nombre ? "Soy " + nombre + ". " : "") + "Te escribo por la rutina.")) + '" target="_blank" rel="noopener">' + (PREG_ON ? "WhatsApp" : "Abrir WhatsApp") + "</a>";
+    h += PREG_ON
+      ? '<section class="card rise co-card"><p class="card-k">Tu entrenador</p><p class="card-t">Preguntale a ' + esc(BRIAN) + "</p>" +
+        '<p class="card-s">¿Una duda con un ejercicio, la comida o la app? Preguntá acá y te responde al toque la IA con mi forma de entrenar. Para cambios de rutina, escribime al ' + esc(TEL).replace(/ /g, "&nbsp;") + ".</p>" +
+        '<div class="pan-b"><button type="button" class="btn pri" data-act="coach">Preguntar</button> ' + wa + "</div></section>"
+      : '<section class="card rise"><p class="card-k">Tu entrenador</p><p class="card-t">' + esc(MARCA) + "</p>" +
+        '<p class="card-s">Dudas, cambios o una rutina hecha a tu medida: escribime al ' + esc(TEL) + ".</p>" + wa + "</section>";
     HOY.innerHTML = h;
     animar(HOY);
     chequearDia();
@@ -5599,6 +5636,221 @@ react-dom/cjs/react-dom.production.min.js:
     if (ev.key === "Enter" && ev.target.tagName === "INPUT") { const b = SHEET.querySelector(".sh-acc .btn.pri, .sh-row .btn"); if (b) b.click(); }
   });
 
+  /* ═══════════ Preguntale a Brian: dudas respondidas con IA ═══════════
+     El alumno escribe una duda y la IA de Netlify responde con la forma de entrenar de Brian y los
+     datos de esta app (rutina, últimos pesos, objetivo, semana del ciclo). El servidor revisa el código
+     de acceso y los topes (config.preguntas y los créditos del mes). Lo que pregunta y lo que le
+     responden queda solo en este teléfono. */
+  const PREG = CFG.preguntas || {};
+  const PREG_ON = PREG.activo !== false;
+  const PREG_DIA = Math.max(1, parseInt(PREG.porDia, 10) || 3);
+  const KEY_PREG = "rutina-cliente-preguntas";        /* [{ d, t, p, r, ej }]: las últimas 30 */
+  const KEY_PREG_PEND = "rutina-cliente-pregunta";    /* la que espera respuesta: { job, p, t, ej } */
+  const KEY_PREG_CUPO = "rutina-cliente-pregunta-cupo"; /* lo último que dijo el servidor: { d, quedan } */
+  const BRIAN = String(MARCA).split(" ")[0];
+  const CO = document.createElement("div");
+  CO.className = "rt sheet co"; CO.hidden = true;
+  CO.setAttribute("role", "dialog"); CO.setAttribute("aria-label", "Preguntale a " + BRIAN);
+  document.body.appendChild(CO);
+  let coEj = null, coEsp = null, coErr = "", coTxt = "";
+
+  const pregs = () => leer(KEY_PREG, []);
+  function quedanHoy() {
+    const hechas = pregs().filter((x) => x.d === todayKey()).length;
+    const c = leer(KEY_PREG_CUPO, null);
+    const srv = c && c.d === todayKey() ? c.quedan : PREG_DIA;
+    return Math.max(0, Math.min(PREG_DIA - hechas, srv));
+  }
+  /* Quién pregunta: el código guardado al activar la app, o Brian con la clave de Mi negocio */
+  function accesoCo() {
+    const a = leer("acceso:v1", null);
+    if (!a || !a.code) return null;
+    if (a.admin) { let k = ""; try { k = localStorage.getItem("ventas:clave") || ""; } catch (e) { /* nada */ } return { admin: true, clave: k }; }
+    return { code: a.code };
+  }
+  const idJob = () => { let s = ""; while (s.length < 20) s += Math.random().toString(36).slice(2); return s.slice(0, 20); };
+
+  /* La mejor serie de una sesión, en corto: "60 kg × 8" */
+  function mejorSerie(s) {
+    const ss = (s && s.sets ? s.sets : []).filter(hasVal);
+    if (!ss.length) return "";
+    const b = ss.reduce((a, z) => ((num(z.p) || 0) > (num(a.p) || 0) ? z : a), ss[0]);
+    return (num(b.p) ? fmtNum(num(b.p)) + " kg × " : "") + (b.r || "");
+  }
+  /* Lo que la IA necesita saber de este alumno, en texto corto (lo más importante primero) */
+  function ctxCoach(ej) {
+    const l = [];
+    if (ej) {
+      const prev = lastPrev(ej.hist || [], todayKey());
+      const o = objetivoHoy(ej), rr = rirHoy(diaDe(ej), ej);
+      const ult = prev ? prev.sets.filter(hasVal).map((z) => (z.p ? fmtNum(num(z.p)) + " kg × " : "") + z.r).join(", ") : "";
+      l.push("Pregunta desde el modo entrenamiento, en el ejercicio: " + ej.n + (presc(ej) ? " (" + presc(ej) + (ej.r ? ", descanso " + ej.r : "") + ")" : "") +
+        (ult ? ". La última vez (" + fmtDay(prev.d) + "): " + ult : ". Primera vez que lo hace") +
+        (prev && num(prev.mo) >= 4 ? ". Esa vez le molestó" : "") +
+        (o ? ". La app le sugiere hoy: " + o.txt : "") + (rr ? ". Hoy: " + rirTxt(rr) : "") +
+        (ej.alt && ej.alt.n ? ". Variante en casa: " + ej.alt.n : "") + (ej.note ? ". Nota: " + ej.note : ""));
+    }
+    if (nombre) l.push("Nombre: " + nombre);
+    const nc = nutriCfg(), ps = pesos(), ult = ps[ps.length - 1], perfil = [];
+    if (nc) {
+      if (nc.sexo) perfil.push(nc.sexo === "f" ? "mujer" : "hombre");
+      if (nc.edad) perfil.push(nc.edad + " años");
+      if (nc.altura) perfil.push(nc.altura + " cm");
+      perfil.push("objetivo: " + ({ musculo: "ganar músculo", grasa: "bajar grasa", mantener: "mantenerse" }[nc.obj] || "no dijo"));
+      try { const m = metas(nc); perfil.push("la app le calcula " + m.kcal + " kcal y " + m.prot + " g de proteína por día"); } catch (e) { /* sin datos */ }
+    }
+    if (ult) perfil.push("pesa " + fmtNum(ult.kg) + " kg (" + fmtDay(ult.d) + ")");
+    if (perfil.length) l.push("Perfil: " + perfil.join(", "));
+    const s = semanaCiclo();
+    if (s) l.push("Ciclo: semana " + s.n + " de " + s.de + (s.des ? " (descarga)" : ""));
+    const hoy = diaDeHoy();
+    if (hoy) l.push("Le toca hoy: " + hoy.day + " · " + hoy.title + (hoy.enCasa ? " (en casa)" : "") + (num(hoy.tope) ? " (RIR mínimo " + num(hoy.tope) + ")" : ""));
+    const dias = state.days.filter((d) => d.kind === "train");
+    if (dias.length) {
+      l.push("Su rutina (con la mejor serie de la última vez):");
+      dias.forEach((d) => {
+        l.push("- " + d.day + " · " + d.title + ": " + flat(d).slice(0, 9).map((it) => {
+          const u = latestSession(it.hist || [], false), m = u ? mejorSerie(u) : "";
+          return it.n + (presc(it) ? " " + presc(it) : "") + (m ? " [" + m + "]" : "");
+        }).join("; "));
+      });
+    } else l.push("Todavía no cargó una rutina en la app.");
+    const t = l.join("\n");
+    return t.length > 2400 ? t.slice(0, 2400) : t;
+  }
+  /* Las últimas 2 de las últimas 48 h, para que entienda un "¿y si no tengo eso?" */
+  function histCoach() {
+    const desde = Date.now() - 48 * 3600e3;
+    return pregs().filter((x) => (x.t || 0) > desde).slice(-2).map((x) => ({ p: x.p, r: x.r }));
+  }
+
+  const respHtml = (t) => esc(t).replace(/\n/g, "<br>");
+  function renderCoach() {
+    const l = pregs().slice(-8), q = quedanHoy(), acc = accesoCo();
+    const ejemplos = coEj
+      ? ["¿Cómo lo hago bien?", "Me molesta, ¿qué hago?", "No tengo esta máquina, ¿por cuál lo cambio?", "¿Cuánto peso le pongo hoy?"]
+      : ["¿Qué como antes de entrenar?", "No llego a la proteína, ¿qué hago?", "Hoy no tengo ganas, ¿entreno igual?", "¿Cómo uso el modo entrenamiento?"];
+    let h = '<div class="sh-in"><div class="sh-top"><p class="card-k">Preguntale a ' + esc(BRIAN) + '</p><button type="button" class="ib" data-co="cerrar" aria-label="Cerrar">' + XIC + "</button></div>" +
+      '<p class="co-s">Te responde la IA con la forma de entrenar de ' + esc(BRIAN) + " y los datos de tu app. Si es un dolor o algo de salud, consultá a un profesional.</p>";
+    if (coEj) h += '<p class="co-ej"><span>Sobre <b>' + esc(coEj.n) + '</b></span><button type="button" class="ib" data-co="sin-ej" aria-label="Preguntar en general">' + XIC + "</button></p>";
+    h += '<div class="co-l">';
+    l.forEach((x) => { h += '<p class="co-q">' + esc(x.p) + '</p><p class="co-a">' + respHtml(x.r) + "</p>"; });
+    if (coEsp) h += '<p class="co-q">' + esc(coEsp.p) + '</p><p class="co-a co-w" aria-label="Pensando la respuesta"><i></i><i></i><i></i></p>';
+    h += "</div>";
+    if (!coEsp && q && !l.filter((x) => x.d === todayKey()).length) h += '<div class="co-ejs">' + ejemplos.map((e) => '<button type="button" class="chip" style="--k:#A98BFF" data-co="ej">' + esc(e) + "</button>").join("") + "</div>";
+    if (coErr) h += '<p class="co-err" role="alert">' + esc(coErr) + "</p>";
+    if (acc && acc.admin && !acc.clave) {
+      h += '<div class="co-f"><input class="in" id="co-k" type="password" autocomplete="off" placeholder="Clave de Mi negocio (para probar)"><button type="button" class="btn alt" data-co="clave">Guardar</button></div>';
+    }
+    h += '<div class="co-f"><textarea class="in" id="co-t" rows="2" maxlength="400" enterkeyhint="send" placeholder="' + (coEj ? "Tu duda con este ejercicio…" : "Escribí tu duda…") + '"' + (coEsp || !q ? " disabled" : "") + "></textarea>" +
+      '<button type="button" class="btn pri" data-co="enviar"' + (coEsp || !q ? " disabled" : "") + ">Preguntar</button></div>" +
+      '<p class="co-n">' + (coEsp ? "Pensando la respuesta…" : q ? "Te " + (q === 1 ? "queda 1 pregunta" : "quedan " + q + " preguntas") + " hoy" : "Ya usaste las " + PREG_DIA + " preguntas de hoy. Mañana tenés más.") + "</p>" +
+      '<a class="btn alt co-wa" href="' + esc(waUrl("Hola " + MARCA + "! " + (nombre ? "Soy " + nombre + ". " : "") + "Te escribo por una duda" + (coEj ? " con " + coEj.n : "") + ".")) + '" target="_blank" rel="noopener">Hablar con ' + esc(BRIAN) + " por WhatsApp</a></div>";
+    CO.innerHTML = h;
+    const ta = document.getElementById("co-t");
+    if (ta) { ta.value = coTxt; ta.addEventListener("input", () => { coTxt = ta.value; }); }
+    const lista = CO.querySelector(".co-l");
+    if (lista) lista.scrollTop = lista.scrollHeight;
+  }
+  function abrirCoach(ej) {
+    if (!PREG_ON) { window.open(waUrl("Hola " + MARCA + "! Tengo una duda."), "_blank", "noopener"); return; }
+    if (ej !== undefined) coEj = ej;
+    coErr = "";
+    renderCoach();
+    CO.hidden = false;
+    requestAnimationFrame(() => CO.classList.add("on"));
+    const ta = document.getElementById("co-t");
+    if (ta && !ta.disabled && !pregs().length) setTimeout(() => ta.focus(), 260);
+  }
+  function cerrarCoach() {
+    CO.classList.remove("on");
+    setTimeout(() => { CO.hidden = true; }, 220);
+  }
+  function pintarCoach() { if (!CO.hidden) renderCoach(); }
+
+  function enviarCoach() {
+    const p = String(coTxt || "").trim();
+    const ta = document.getElementById("co-t");
+    if (p.length < 3) { if (ta) ta.focus(); return; }
+    if (navigator.onLine === false) { coErr = "Necesitás internet para preguntar."; return renderCoach(); }
+    const acc = accesoCo();
+    if (!acc) { coErr = "Para preguntar necesitás tu código de acceso activado en este teléfono."; return renderCoach(); }
+    if (acc.admin && !acc.clave) { coErr = "Poné la clave de Mi negocio para probarlo."; return renderCoach(); }
+    const job = idJob();
+    const cuerpo = { job: job, pregunta: p, ctx: ctxCoach(coEj), hist: histCoach() };
+    const headers = { "content-type": "application/json" };
+    if (acc.admin) headers["x-clave"] = acc.clave; else cuerpo.codigo = acc.code;
+    coEsp = { job: job, p: p, t: Date.now(), ej: coEj ? coEj.n : "" };
+    escribir(KEY_PREG_PEND, coEsp);
+    coErr = ""; coTxt = "";
+    sfx("toque");
+    renderCoach();
+    fetch("/.netlify/functions/coach-background", { method: "POST", headers: headers, body: JSON.stringify(cuerpo), cache: "no-store" })
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); esperarCoach(job); })
+      .catch(() => { terminarCoach(job, "No se pudo mandar la pregunta. Revisá tu internet y probá de nuevo.", p); });
+  }
+  function terminarCoach(job, error, devolver) {
+    if (!coEsp || coEsp.job !== job) return;
+    coEsp = null;
+    try { localStorage.removeItem(KEY_PREG_PEND); } catch (e) { /* nada */ }
+    coErr = error || "";
+    if (devolver && !coTxt) coTxt = devolver;
+    pintarCoach();
+  }
+  /* Pregunta cada 2,5 s cómo va (Netlify la responde en segundo plano) */
+  function esperarCoach(job) {
+    const paso = () => {
+      if (!coEsp || coEsp.job !== job) return;
+      if (Date.now() - coEsp.t > 150000) return terminarCoach(job, "La respuesta tardó demasiado. Probá de nuevo en un rato.", coEsp.p);
+      fetch("/api/coach?job=" + job, { cache: "no-store" }).then((r) => r.json()).then((d) => {
+        if (!coEsp || coEsp.job !== job) return;
+        if (d.estado === "listo") {
+          const l = pregs();
+          l.push({ d: todayKey(), t: Date.now(), p: coEsp.p, r: String(d.respuesta || ""), ej: coEsp.ej || "" });
+          escribir(KEY_PREG, l.slice(-30));
+          if (d.quedan != null) escribir(KEY_PREG_CUPO, { d: todayKey(), quedan: d.quedan });
+          sfx("listo");
+          if (CO.hidden) showStatus("Te llegó la respuesta. Tocá Preguntar para verla.", 3600);
+          return terminarCoach(job, "");
+        }
+        if (d.estado === "error") {
+          if (d.limite) escribir(KEY_PREG_CUPO, { d: todayKey(), quedan: 0 });
+          return terminarCoach(job, d.error || "No se pudo responder. Probá de nuevo.", d.limite || d.agotado ? "" : coEsp.p);
+        }
+        setTimeout(paso, 2500);
+      }).catch(() => setTimeout(paso, 4000));
+    };
+    setTimeout(paso, 2500);
+  }
+  /* Si se cerró la app mientras esperaba, sigue esperando al volver */
+  (function () {
+    const p = leer(KEY_PREG_PEND, null);
+    if (!p || !p.job) return;
+    if (Date.now() - (p.t || 0) > 150000) { try { localStorage.removeItem(KEY_PREG_PEND); } catch (e) { /* nada */ } return; }
+    coEsp = p; esperarCoach(p.job);
+  })();
+
+  CO.addEventListener("click", (ev) => {
+    if (ev.target === CO) return cerrarCoach();
+    const b = ev.target.closest("[data-co]");
+    if (!b || b.disabled) return;
+    const a = b.dataset.co;
+    if (a === "cerrar") return cerrarCoach();
+    if (a === "enviar") return enviarCoach();
+    if (a === "sin-ej") { coEj = null; return renderCoach(); }
+    if (a === "ej") { coTxt = b.textContent; renderCoach(); const ta = document.getElementById("co-t"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
+    if (a === "clave") {
+      const k = String((document.getElementById("co-k") || {}).value || "").trim();
+      if (!k) return;
+      try { localStorage.setItem("ventas:clave", k); } catch (e) { /* nada */ }
+      coErr = ""; return renderCoach();
+    }
+  });
+  CO.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") cerrarCoach();
+    if (ev.key === "Enter" && !ev.shiftKey && ev.target.id === "co-t") { ev.preventDefault(); enviarCoach(); }
+  });
+
   /* Acciones de "Tu día", los récords y el cierre de semana, en Hoy */
   if (HOY) {
     HOY.addEventListener("click", (ev) => {
@@ -5637,6 +5889,7 @@ react-dom/cjs/react-dom.production.min.js:
         pagarCuenta(c.id, todayKey().slice(0, 7), m);
         sfx("listo"); showStatus(c.n + " pagada"); return refrescar();
       }
+      if (a === "coach") { sfx("toque"); return abrirCoach(null); }
       if (a === "fin-on") { ponerFinanzas(true); sfx("listo"); showStatus("Finanzas activada", 2200); return renderHoy(); }
       if (a === "td-nogaste") {
         const p = plataData(), l = p.habLog[todayKey()] || (p.habLog[todayKey()] = {});
@@ -6215,6 +6468,7 @@ react-dom/cjs/react-dom.production.min.js:
           '<button type="button" class="go-ok" data-go="ok" data-k="' + k + '" aria-pressed="' + z.ok + '" aria-label="Serie hecha">' + CHECK + "</button></li>").join("") + "</ol>" +
       '<button type="button" class="btn lnk go-mas" data-go="mas">+ Agregar serie</button>' +
       molHtml(hoyS ? hoyS.mo : undefined, "data-go") +
+      (PREG_ON ? '<button type="button" class="btn lnk go-preg" data-go="preg">💬 ¿Dudas con este ejercicio? Preguntale a ' + esc(BRIAN) + "</button>" : "") +
       (descanso ? '<div class="go-rest"><p>Descanso</p><b class="go-rt">' + mmss(descanso.left) + '</b><div class="go-rb"><i style="width:' + Math.round((1 - descanso.left / descanso.total) * 100) + '%"></i></div>' +
         '<div class="go-ra"><button type="button" class="btn alt" data-go="d+">+30 s</button><button type="button" class="btn pri" data-go="d-ok">Listo, sigo</button></div></div>' : "") +
       '<div class="go-nav"><button type="button" class="btn alt" data-go="ant"' + (go.i ? "" : " disabled") + ">‹ Anterior</button>" +
@@ -6250,6 +6504,7 @@ react-dom/cjs/react-dom.production.min.js:
     const a = b.dataset.go, k = Number(b.dataset.k), sets = go.sets[go.i] || [];
     const z = sets[k];
     if (a === "salir") return cerrarGo();
+    if (a === "preg") { sfx("toque"); return abrirCoach(go.lista[go.i].it); }
     if (a === "ant") { sfx("toque"); return irGo(go.i - 1); }
     if (a === "sig") { sfx("toque"); return irGo(go.i + 1); }
     if (a === "fin") { tmStop(); go.fin = true; return renderGo(); }

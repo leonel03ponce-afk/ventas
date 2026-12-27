@@ -15,9 +15,11 @@ const MARGEN = 1.25;
 export const PEOR_CASO = 30;
 const MAX_TOKENS = 7000;
 
+/* Tope de todo lo que hace la IA en el ciclo (rutinas + Preguntale a Brian). 400 = lo que queda del mes
+   después de 30 publicaciones (450) y el margen de 150 sin tocar. Se cambia con IA_TOPE_CREDITOS en Netlify. */
 export const topeCreditos = () => {
   const n = Number(process.env.IA_TOPE_CREDITOS);
-  return n > 0 ? n : 300;
+  return n > 0 ? n : 400;
 };
 
 export function creditosDe(modelo, uso) {
@@ -34,7 +36,7 @@ export function cicloDe(f = new Date()) {
 }
 
 export const limpiarJob = (s) => (/^[a-z0-9]{8,32}$/.test(String(s || "")) ? String(s) : "");
-const texto = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+export const texto = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 
 /* ───── Lo que manda el formulario ───── */
 const OPC = {
@@ -113,15 +115,18 @@ export function armarPedido(d) {
 }
 
 /* ───── Llamar a la IA de Netlify ───── */
-export async function pedirIA(sistema, usuario, f = fetch) {
+/* usuario: el texto del pedido, o la conversación entera ([{ role, content }]).
+   op.modelos y op.maxTokens: para Preguntale a Brian (respuestas cortas, modelo según lo gastado) */
+export async function pedirIA(sistema, usuario, f = fetch, op = {}) {
   const base = process.env.ANTHROPIC_BASE_URL, key = process.env.ANTHROPIC_API_KEY;
   if (!base || !key) throw new Error("La IA de Netlify no está activa en este sitio (revisá que el plan esté al día).");
+  const messages = Array.isArray(usuario) ? usuario : [{ role: "user", content: usuario }];
   let ultimo = "";
-  for (const modelo of MODELOS) {
+  for (const modelo of op.modelos || MODELOS) {
     const res = await f(base.replace(/\/$/, "") + "/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: modelo, max_tokens: MAX_TOKENS, system: sistema, messages: [{ role: "user", content: usuario }] })
+      body: JSON.stringify({ model: modelo, max_tokens: op.maxTokens || MAX_TOKENS, system: sistema, messages })
     });
     const d = await res.json().catch(() => ({}));
     const msg = (d.error && (d.error.message || d.error.type)) || "";

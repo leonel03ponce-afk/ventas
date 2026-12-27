@@ -8,7 +8,8 @@
 ## Qué hay
 - `app/`: la app (`index.html`: Hoy con "Tu día" y botón +, Entreno (Armar adentro), Hábitos, **Finanzas** (cuentas a pagar, gastos, ahorro) y **Resumen** semana/mes/año con rangos, récords, "lo que dicen tus datos", historias y "Retar a un amigo"; detalle en README), venta (`planes.html`), vendedores (`vendedores.html`, `guia-vendedores.html`), después del pago (`gracias.html`), ventas automáticas (`ventas.html`). Todo se configura en `app/config.js` (después correr `python3 app/sincronizar-config.py`).
 - `netlify/`: funciones de cobro automático (Mercado Pago Checkout Pro + Hotmart webhook, códigos, bajas por reembolso). Guía: `COBRO-AUTOMATICO.md`.
-- `app/ventas.html` (**Mi negocio**): clientes, vencimientos, ventas, vendedores, comisiones, ventas a mano y rutinas. Clave: variable `CLAVE_VENTAS` de Netlify.
+- `app/ventas.html` (**Mi negocio**): clientes, vencimientos, ventas, vendedores, comisiones, ventas a mano y rutinas (también **armadas con IA**). Clave: variable `CLAVE_VENTAS` de Netlify.
+- **IA de Netlify** (se paga con los créditos del mes, tope 400 por ciclo): rutinas con IA en Mi negocio y **Preguntale a Brian** en la app (3 preguntas por día por alumno). Detalle en README.
 - `app/ranking.html`: ranking público de vendedores. `rutinas/`: 6 rutinas base (`python3 rutinas/generar.py` regenera los links).
 - `campanas/`: textos para reclutar vendedores (closers de Tino Mossu, Venezuela/LatAm), estrategia de marketing, plan para escalar, copia del tablero (ya no se usa).
 - `video/`: videos promo y plantilla para meter clips propios.
